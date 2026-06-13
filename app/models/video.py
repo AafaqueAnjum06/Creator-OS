@@ -63,3 +63,9 @@ class Video(Base):
     uselist=False,
     cascade="all, delete-orphan"
     )
+
+    snapshots = relationship(
+    "VideoAnalyticsSnapshot",
+    back_populates="video",
+    cascade="all, delete-orphan"
+    )

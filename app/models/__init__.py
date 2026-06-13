@@ -2,3 +2,4 @@ from app.models.user import User
 from app.models.channel import Channel
 from app.models.video import Video
 from app.models.video_analytics import VideoAnalytics
+from app.models.video_analytics_snapshot import VideoAnalyticsSnapshot
