@@ -56,3 +56,10 @@ class Video(Base):
         "Channel",
         back_populates="videos"
     )
+
+    analytics = relationship(
+    "VideoAnalytics",
+    back_populates="video",
+    uselist=False,
+    cascade="all, delete-orphan"
+    )
