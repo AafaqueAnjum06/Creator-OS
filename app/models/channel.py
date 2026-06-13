@@ -69,3 +69,9 @@ class Channel(Base):
         "User",
         back_populates="channels"
     )
+
+    videos = relationship(
+    "Video",
+    back_populates="channel",
+    cascade="all, delete-orphan"
+    )
