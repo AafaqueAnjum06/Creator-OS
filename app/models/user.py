@@ -6,6 +6,7 @@ from sqlalchemy.orm import Mapped
 from sqlalchemy.orm import mapped_column
 
 from app.models.base import Base
+from sqlalchemy.orm import relationship
 
 
 class User(Base):
@@ -52,4 +53,10 @@ class User(Base):
         DateTime,
         default=datetime.utcnow,
         onupdate=datetime.utcnow
+    )
+
+    channels = relationship(
+    "Channel",
+    back_populates="user",
+    cascade="all, delete-orphan"
     )
