@@ -3,6 +3,7 @@ from datetime import timedelta
 from datetime import timezone
 
 import jwt
+from jwt.exceptions import InvalidTokenError
 
 from app.core.config import settings
 
@@ -21,3 +22,16 @@ def create_access_token(data: dict) -> str:
         settings.JWT_SECRET_KEY,
         algorithm=settings.JWT_ALGORITHM
     )
+
+def verify_token(token: str) -> dict:
+    try:
+        payload = jwt.decode(
+            token,
+            settings.JWT_SECRET_KEY,
+            algorithms=[settings.JWT_ALGORITHM]
+        )
+
+        return payload
+
+    except InvalidTokenError:
+        raise Exception("Invalid token")
