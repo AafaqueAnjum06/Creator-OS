@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 
+from app.models import user
 from app.models.user import User
-
 
 class UserRepository:
 
@@ -59,6 +59,21 @@ class UserRepository:
 
         db.add(user)
         db.commit()
+        db.refresh(user)
+
+        return user
+    
+    @staticmethod
+    def update_refresh_token(
+        db: Session,
+        user: User,
+        refresh_token: str
+    ):
+
+        user.google_refresh_token = refresh_token
+
+        db.commit()
+
         db.refresh(user)
 
         return user

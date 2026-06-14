@@ -24,8 +24,10 @@ router = APIRouter(
 async def login(request: Request):
 
     return await oauth.google.authorize_redirect(
-        request,
-        settings.GOOGLE_REDIRECT_URI
+    request,
+    settings.GOOGLE_REDIRECT_URI,
+    access_type="offline",
+    prompt="consent"
     )
 
 
@@ -48,6 +50,16 @@ async def callback(
         name=user_info["name"],
         picture=user_info.get("picture"),
     )
+    
+    refresh_token = token.get("refresh_token")
+
+    if refresh_token:
+
+        AuthService.save_refresh_token(
+            db,
+            user,
+            refresh_token
+        )
 
     access_token = create_access_token(
         {

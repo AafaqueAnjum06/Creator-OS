@@ -30,3 +30,16 @@ class AuthService:
             name=name,
             picture=picture,
         )
+    
+    @staticmethod
+    def save_refresh_token(
+        db: Session,
+        user,
+        refresh_token: str
+    ):
+
+        return UserRepository.update_refresh_token(
+            db,
+            user,
+            refresh_token
+        )
