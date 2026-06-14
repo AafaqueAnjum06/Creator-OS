@@ -1,25 +1,33 @@
 from fastapi import APIRouter
 from fastapi import Request
-
-from app.core.oauth import oauth
-from app.core.config import settings
-
 from fastapi import Depends
 from sqlalchemy.orm import Session
 
+from app.core.oauth import oauth
+from app.core.config import settings
 from app.api.dependencies import get_db
+from app.api.dependencies import get_current_user
+
 from app.services.auth_service import AuthService
+
 from app.core.security import create_access_token
 
-router = APIRouter(prefix="/auth", tags=["Authentication"])
+from app.models.user import User
+
+router = APIRouter(
+    prefix="/auth",
+    tags=["Authentication"]
+)
 
 
 @router.get("/login")
 async def login(request: Request):
+
     return await oauth.google.authorize_redirect(
         request,
         settings.GOOGLE_REDIRECT_URI
     )
+
 
 @router.get("/callback")
 async def callback(
@@ -50,4 +58,17 @@ async def callback(
     return {
         "access_token": access_token,
         "token_type": "bearer"
+    }
+
+
+@router.get("/me")
+def get_me(
+    current_user: User = Depends(get_current_user)
+):
+
+    return {
+        "id": current_user.id,
+        "email": current_user.email,
+        "name": current_user.name,
+        "picture": current_user.picture,
     }
