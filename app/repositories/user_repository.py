@@ -1,0 +1,64 @@
+from sqlalchemy.orm import Session
+
+from app.models.user import User
+
+
+class UserRepository:
+
+    @staticmethod
+    def get_by_id(
+        db: Session,
+        user_id: int
+    ) -> User | None:
+        return (
+            db.query(User)
+            .filter(User.id == user_id)
+            .first()
+        )
+
+    @staticmethod
+    def get_by_email(
+        db: Session,
+        email: str
+    ) -> User | None:
+        return (
+            db.query(User)
+            .filter(User.email == email)
+            .first()
+        )
+
+    @staticmethod
+    def get_by_google_id(
+        db: Session,
+        google_id: str
+    ) -> User | None:
+        return (
+            db.query(User)
+            .filter(User.google_id == google_id)
+            .first()
+        )
+
+    @staticmethod
+    def create(
+        db: Session,
+        *,
+        google_id: str,
+        email: str,
+        name: str,
+        picture: str | None = None,
+        refresh_token: str | None = None
+    ) -> User:
+
+        user = User(
+            google_id=google_id,
+            email=email,
+            name=name,
+            picture=picture,
+            google_refresh_token=refresh_token
+        )
+
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+
+        return user
