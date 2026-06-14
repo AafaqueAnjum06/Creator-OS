@@ -1,3 +1,5 @@
+import token
+
 from fastapi import APIRouter
 from fastapi import Request
 from fastapi import Depends
@@ -40,6 +42,10 @@ async def callback(
     token = await oauth.google.authorize_access_token(
         request
     )
+
+    print("\nTOKEN RESPONSE:")
+    print(token)
+    print("\n")
 
     user_info = token["userinfo"]
 

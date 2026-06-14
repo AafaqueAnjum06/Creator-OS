@@ -1,0 +1,63 @@
+from sqlalchemy.orm import Session
+
+from app.models.channel import Channel
+
+
+class ChannelRepository:
+
+    @staticmethod
+    def get_by_youtube_channel_id(
+        db: Session,
+        youtube_channel_id: str
+    ) -> Channel | None:
+
+        return (
+            db.query(Channel)
+            .filter(
+                Channel.youtube_channel_id == youtube_channel_id
+            )
+            .first()
+        )
+
+    @staticmethod
+    def get_by_user_id(
+        db: Session,
+        user_id: int
+    ) -> Channel | None:
+
+        return (
+            db.query(Channel)
+            .filter(Channel.user_id == user_id)
+            .first()
+        )
+
+    @staticmethod
+    def create(
+        db: Session,
+        *,
+        youtube_channel_id: str,
+        title: str,
+        description: str | None,
+        thumbnail_url: str | None,
+        subscriber_count: int,
+        video_count: int,
+        view_count: int,
+        user_id: int
+    ) -> Channel:
+
+        channel = Channel(
+            youtube_channel_id=youtube_channel_id,
+            title=title,
+            description=description,
+            thumbnail_url=thumbnail_url,
+            subscriber_count=subscriber_count,
+            video_count=video_count,
+            view_count=view_count,
+            user_id=user_id
+        )
+
+        db.add(channel)
+        db.commit()
+        db.refresh(channel)
+
+        return channel

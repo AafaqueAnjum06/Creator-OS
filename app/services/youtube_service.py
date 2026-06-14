@@ -1,0 +1,18 @@
+from google.oauth2.credentials import Credentials
+from googleapiclient.discovery import build
+
+
+class YouTubeService:
+
+    @staticmethod
+    def build_client(access_token: str):
+
+        credentials = Credentials(
+            token=access_token
+        )
+
+        return build(
+            "youtube",
+            "v3",
+            credentials=credentials
+        )

@@ -77,3 +77,20 @@ class UserRepository:
         db.refresh(user)
 
         return user
+    
+    @staticmethod
+    def get_refresh_token(
+        db: Session,
+        user_id: int
+    ) -> str | None:
+
+        user = (
+            db.query(User)
+            .filter(User.id == user_id)
+            .first()
+        )
+
+        if not user:
+            return None
+
+        return user.google_refresh_token
