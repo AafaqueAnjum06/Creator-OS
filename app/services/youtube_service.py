@@ -34,3 +34,50 @@ class YouTubeService:
         )
 
         return response
+    
+    @staticmethod
+    def get_uploads_playlist_id(
+        access_token: str
+    ):
+
+        youtube = YouTubeService.build_client(
+            access_token
+        )
+
+        response = (
+            youtube.channels()
+            .list(
+                part="contentDetails",
+                mine=True
+            )
+        .execute()
+        )
+
+        return (
+            response["items"][0]
+            ["contentDetails"]
+            ["relatedPlaylists"]
+            ["uploads"]
+        )
+    
+    @staticmethod
+    def get_videos_from_playlist(
+        access_token: str,
+        playlist_id: str
+    ):
+
+        youtube = YouTubeService.build_client(
+            access_token
+        )
+
+        response = (
+            youtube.playlistItems()
+            .list(
+                part="snippet",
+                playlistId=playlist_id,
+                maxResults=50
+            )
+            .execute()
+        )
+
+        return response

@@ -17,6 +17,14 @@ from app.services.youtube_service import YouTubeService
 
 from app.services.channel_service import ChannelService
 
+from app.repositories.channel_repository import (
+    ChannelRepository
+)
+
+from app.services.video_sync_service import (
+    VideoSyncService
+)
+
 router = APIRouter(
     prefix="/youtube",
     tags=["YouTube"]
@@ -61,4 +69,59 @@ def connect_youtube(
         "title": channel.title,
         "youtube_channel_id":
             channel.youtube_channel_id
+    }
+
+@router.get("/sync-videos")
+def sync_videos(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+
+    refresh_token = UserRepository.get_refresh_token(
+        db,
+        current_user.id
+    )
+
+    access_token = (
+        GoogleTokenService.refresh_access_token(
+            refresh_token
+        )
+    )
+
+    channel = (
+        ChannelRepository.get_by_user_id(
+            db,
+            current_user.id
+        )
+    )
+
+    if channel is None:
+
+        return {
+            "error": "Connect channel first"
+        }
+
+    playlist_id = (
+        YouTubeService.get_uploads_playlist_id(
+            access_token
+        )
+    )
+
+    videos_response = (
+        YouTubeService.get_videos_from_playlist(
+            access_token,
+            playlist_id
+        )
+    )
+
+    created_count = (
+        VideoSyncService.sync_videos(
+            db,
+            channel,
+            videos_response
+        )
+    )
+
+    return {
+        "videos_created": created_count
     }
