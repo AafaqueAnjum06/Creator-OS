@@ -25,6 +25,10 @@ from app.services.video_sync_service import (
     VideoSyncService
 )
 
+from app.services.sync_service import (
+    SyncService
+)
+
 router = APIRouter(
     prefix="/youtube",
     tags=["YouTube"]
@@ -124,4 +128,26 @@ def sync_videos(
 
     return {
         "videos_created": created_count
+    }
+
+@router.get("/sync-analytics")
+def sync_analytics(
+    current_user: User = Depends(
+        get_current_user
+    ),
+    db: Session = Depends(get_db)
+):
+
+    synced_count = (
+        SyncService.sync_analytics(
+            db,
+            current_user.id
+        )
+    )
+
+    return {
+        "message":
+            "Analytics synced successfully",
+        "videos_synced":
+            synced_count
     }

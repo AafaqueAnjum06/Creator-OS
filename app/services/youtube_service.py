@@ -81,3 +81,24 @@ class YouTubeService:
         )
 
         return response
+    
+    @staticmethod
+    def get_video_statistics(
+        access_token: str,
+        video_ids: list[str]
+    ):
+
+        youtube = YouTubeService.build_client(
+            access_token
+        )
+
+        response = (
+            youtube.videos()
+            .list(
+                part="statistics",
+                id=",".join(video_ids)
+            )
+            .execute()
+        )
+
+        return response
