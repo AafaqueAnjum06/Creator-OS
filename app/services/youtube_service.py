@@ -16,3 +16,21 @@ class YouTubeService:
             "v3",
             credentials=credentials
         )
+
+    @staticmethod
+    def get_my_channel(access_token: str):
+
+        youtube = YouTubeService.build_client(
+            access_token
+        )
+
+        response = (
+            youtube.channels()
+            .list(
+                part="snippet,statistics",
+                mine=True
+            )
+            .execute()
+        )
+
+        return response

@@ -59,9 +59,11 @@ def get_current_user(
 
         return user
 
-    except Exception:
+    except Exception as e:
+
+        print("AUTH ERROR:", repr(e))
 
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Could not validate credentials"
-        )
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Could not validate credentials"
+    )

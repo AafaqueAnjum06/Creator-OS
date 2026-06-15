@@ -24,6 +24,9 @@ def create_access_token(data: dict) -> str:
     )
 
 def verify_token(token: str) -> dict:
+    print("JWT SECRET:", settings.JWT_SECRET_KEY)
+    print("TOKEN:", token[:30])
+
     try:
         payload = jwt.decode(
             token,
@@ -31,7 +34,10 @@ def verify_token(token: str) -> dict:
             algorithms=[settings.JWT_ALGORITHM]
         )
 
+        print("PAYLOAD:", payload)
+
         return payload
 
-    except InvalidTokenError:
-        raise Exception("Invalid token")
+    except Exception as e:
+        print("VERIFY ERROR:", e)
+        raise
