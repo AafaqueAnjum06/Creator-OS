@@ -8,6 +8,10 @@ from app.services.google_token_service import GoogleTokenService
 from app.services.youtube_service import YouTubeService
 from app.services.analytics_service import AnalyticsService
 
+from app.services.snapshot_service import (
+    SnapshotService
+)
+
 
 class SyncService:
 
@@ -99,6 +103,31 @@ class SyncService:
                 )
             )
 
+            SnapshotService.create_if_changed(
+                db=db,
+                video_id=video.id,
+                views=int(
+                    stats.get(
+                        "viewCount",
+                        0
+                    )
+                ),
+                likes=int(
+                    stats.get(
+                        "likeCount",
+                        0
+                    )
+                ),
+                comments=int(
+                    stats.get(
+                        "commentCount",
+                        0
+                    )
+                )
+            )
+
             synced_count += 1
 
         return synced_count
+    
+    
