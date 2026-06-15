@@ -59,17 +59,3 @@ class VideoRepository:
         db.refresh(video)
 
         return video
-    
-    @staticmethod
-    def get_by_channel_id(
-        db: Session,
-        channel_id: int
-    ):
-
-        return (
-            db.query(Video)
-            .filter(
-                Video.channel_id == channel_id
-            )
-            .all()
-        )
