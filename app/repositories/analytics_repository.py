@@ -62,3 +62,11 @@ class AnalyticsRepository:
         db.refresh(analytics)
 
         return analytics
+    
+    @staticmethod
+    def get_all(
+        db: Session
+    ):
+        return db.query(
+            VideoAnalytics
+        ).all()

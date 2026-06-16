@@ -10,6 +10,10 @@ from app.repositories.analytics_repository import (
     AnalyticsRepository
 )
 
+from app.models.video_analytics_snapshot import (
+    VideoAnalyticsSnapshot
+)
+
 
 class DashboardService:
 
@@ -89,3 +93,101 @@ class DashboardService:
 
             "top_video": top_video
         }
+    
+    @staticmethod
+    def get_videos(
+        db,
+        user_id: int
+    ):
+        
+        channel = (
+            ChannelRepository.get_by_user_id(
+                db,
+                user_id
+            )
+        )
+
+        if not channel:
+            return []
+
+        videos = (
+            VideoRepository.get_by_channel_id(
+                db,
+                channel.id
+            )
+        )
+
+        result = []
+
+        for video in videos:
+
+            analytics = (
+                AnalyticsRepository.get_by_video_id(
+                    db,
+                    video.id
+                )
+            )
+
+            result.append(
+                {
+                    "id": video.id,
+                    "youtube_video_id":
+                        video.youtube_video_id,
+                    "title": video.title,
+                    "published_at":
+                        video.published_at,
+                    "views":
+                        analytics.views
+                        if analytics else 0,
+                    "likes":
+                        analytics.likes
+                        if analytics else 0,
+                    "comments":
+                        analytics.comments
+                        if analytics else 0
+                }
+            )
+
+        return result
+    
+    @staticmethod
+    def get_growth(
+        db,
+        user_id: int
+    ):
+
+        channel = (
+            ChannelRepository.get_by_user_id(
+                db,
+                user_id
+            )
+        )
+
+        if not channel:
+            return []
+
+        videos = (
+            VideoRepository.get_by_channel_id(
+                db,
+                channel.id
+            )
+        )
+
+        growth_data = []
+
+        for video in videos:
+
+            snapshots = (
+                video.snapshots
+            )
+
+            growth_data.append(
+                {
+                    "video_title":
+                        video.title,
+                    "snapshots":
+                    len(snapshots)
+                }
+            )
+
+        return growth_data

@@ -20,8 +20,8 @@ router = APIRouter(
 )
 
 
-@router.get("")
-def get_dashboard(
+@router.get("/overview")
+def get_overview(
     current_user: User = Depends(
         get_current_user
     ),
@@ -29,6 +29,32 @@ def get_dashboard(
 ):
 
     return DashboardService.get_dashboard(
+        db=db,
+        user_id=current_user.id
+    )
+
+@router.get("/videos")
+def get_videos(
+    current_user: User = Depends(
+        get_current_user
+    ),
+    db: Session = Depends(get_db)
+):
+
+    return DashboardService.get_videos(
+        db=db,
+        user_id=current_user.id
+    )
+
+@router.get("/growth")
+def get_growth(
+    current_user: User = Depends(
+        get_current_user
+    ),
+    db: Session = Depends(get_db)
+):
+
+    return DashboardService.get_growth(
         db=db,
         user_id=current_user.id
     )
