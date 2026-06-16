@@ -61,3 +61,29 @@ class ChannelRepository:
         db.refresh(channel)
 
         return channel
+    
+    @staticmethod
+    def update(
+        db: Session,
+        channel: Channel,
+        *,
+        title: str,
+        description: str | None,
+        thumbnail_url: str | None,
+        subscriber_count: int,
+        video_count: int,
+        view_count: int
+    ):
+
+        channel.title = title
+        channel.description = description
+        channel.thumbnail_url = thumbnail_url
+
+        channel.subscriber_count = subscriber_count
+        channel.video_count = video_count
+        channel.view_count = view_count
+
+        db.commit()
+        db.refresh(channel)
+
+        return channel

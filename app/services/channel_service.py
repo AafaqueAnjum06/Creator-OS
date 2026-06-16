@@ -23,11 +23,36 @@ class ChannelService:
             )
         )
 
-        if existing:
-            return existing
-
         snippet = channel_data["snippet"]
         statistics = channel_data["statistics"]
+
+        if existing:
+
+            return ChannelRepository.update(
+                db=db,
+                channel=existing,
+                title=snippet["title"],
+                description=snippet.get("description"),
+                thumbnail_url=snippet["thumbnails"]["high"]["url"],
+                subscriber_count=int(
+                    statistics.get(
+                        "subscriberCount",
+                        0
+                    )
+                ),
+                video_count=int(
+                    statistics.get(
+                        "videoCount",
+                        0
+                    )
+                ),
+                view_count=int(
+                    statistics.get(
+                        "viewCount",
+                        0
+                    )
+                )
+            )
 
         return ChannelRepository.create(
             db=db,
