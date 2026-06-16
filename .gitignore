@@ -1,17 +1,33 @@
-venv/
+# Python backend
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
 .env
 .env.example
+.venv/
+venv/
 
-.pytest_cache/
-.mypy_cache/
+# FastAPI / logs
+*.log
 
-.idea/
-.vscode/
+# Database
+*.db
+*.sqlite3
 
+# Migrations cache
 alembic/versions/__pycache__/
 
-.DS_Store
+# Node frontend
+frontend/node_modules/
+frontend/.next/
+frontend/out/
 
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
 DBpass.txt

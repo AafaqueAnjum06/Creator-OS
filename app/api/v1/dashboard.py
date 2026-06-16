@@ -58,3 +58,16 @@ def get_growth(
         db=db,
         user_id=current_user.id
     )
+
+@router.get("/top-videos")
+def get_top_videos(
+    current_user: User = Depends(
+        get_current_user
+    ),
+    db: Session = Depends(get_db)
+):
+
+    return DashboardService.get_top_videos(
+        db=db,
+        user_id=current_user.id
+    )

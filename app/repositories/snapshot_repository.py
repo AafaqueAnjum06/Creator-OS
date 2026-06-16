@@ -46,3 +46,24 @@ class SnapshotRepository:
             )
             .first()
         )
+    
+    @staticmethod
+    def get_by_video_id(
+        db: Session,
+        video_id: int
+    ):
+
+        return (
+            db.query(
+                VideoAnalyticsSnapshot
+            )
+            .filter(
+                VideoAnalyticsSnapshot.video_id
+                == video_id
+            )
+            .order_by(
+                VideoAnalyticsSnapshot.fetched_at
+                .desc()
+            )
+            .all()
+        )

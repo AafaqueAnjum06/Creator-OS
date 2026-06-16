@@ -14,6 +14,10 @@ from app.models.video_analytics_snapshot import (
     VideoAnalyticsSnapshot
 )
 
+from app.repositories.snapshot_repository import (
+    SnapshotRepository
+)
+
 
 class DashboardService:
 
@@ -173,21 +177,89 @@ class DashboardService:
             )
         )
 
-        growth_data = []
+        result = []
 
         for video in videos:
 
             snapshots = (
-                video.snapshots
+                SnapshotRepository.get_by_video_id(
+                    db,
+                    video.id
+                )
             )
 
-            growth_data.append(
+            if len(snapshots) < 2:
+                continue
+
+            latest = snapshots[0]
+            previous = snapshots[1]
+
+            result.append(
                 {
-                    "video_title":
-                        video.title,
-                    "snapshots":
-                    len(snapshots)
+                    "title": video.title,
+                    "view_growth":
+                        latest.views
+                        - previous.views,
+                    "like_growth":
+                        latest.likes
+                        - previous.likes,
+                    "comment_growth":
+                        latest.comments
+                        - previous.comments
                 }
             )
 
-        return growth_data
+        return result
+
+    @staticmethod
+    def get_top_videos(
+        db,
+        user_id: int
+    ):
+
+        channel = (
+            ChannelRepository.get_by_user_id(
+                db,
+                user_id
+            )
+        )
+
+        if not channel:
+            return []
+
+        videos = (
+            VideoRepository.get_by_channel_id(
+                db,
+                channel.id
+            )
+        )
+
+        result = []
+
+        for video in videos:
+
+            analytics = (
+                AnalyticsRepository.get_by_video_id(
+                    db,
+                    video.id
+                )
+            )
+
+            if not analytics:
+                continue
+
+            result.append(
+                {
+                    "title": video.title,
+                    "views": analytics.views,
+                    "likes": analytics.likes,
+                    "comments": analytics.comments
+                }
+            )
+
+        result.sort(
+            key=lambda x: x["views"],
+            reverse=True
+        )
+
+        return result[:10]
