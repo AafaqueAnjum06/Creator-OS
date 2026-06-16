@@ -94,3 +94,9 @@ class UserRepository:
             return None
 
         return user.google_refresh_token
+    
+    @staticmethod
+    def get_all(
+        db: Session
+    ):
+        return db.query(User).all()
