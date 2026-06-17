@@ -1,37 +1,26 @@
-from app.repositories.channel_repository import (
-    ChannelRepository
-)
+from sqlalchemy import func
+from sqlalchemy.orm import Session
 
-from app.repositories.video_repository import (
-    VideoRepository
-)
+from app.models.video import Video
+from app.models.video_analytics import VideoAnalytics
+from app.models.video_analytics_snapshot import VideoAnalyticsSnapshot
+from app.models.channel import Channel
 
-from app.repositories.analytics_repository import (
-    AnalyticsRepository
-)
-
-from app.models.video_analytics_snapshot import (
-    VideoAnalyticsSnapshot
-)
-
-from app.repositories.snapshot_repository import (
-    SnapshotRepository
-)
+from app.core.logger import logger
 
 
 class DashboardService:
 
     @staticmethod
     def get_dashboard(
-        db,
+        db: Session,
         user_id: int
     ):
 
         channel = (
-            ChannelRepository.get_by_user_id(
-                db,
-                user_id
-            )
+            db.query(Channel)
+            .filter(Channel.user_id == user_id)
+            .first()
         )
 
         if not channel:
@@ -39,44 +28,36 @@ class DashboardService:
                 "message": "No channel connected"
             }
 
-        videos = (
-            VideoRepository.get_by_channel_id(
-                db,
-                channel.id
+        # Single query: aggregate analytics + top video
+        result = (
+            db.query(
+                func.coalesce(func.sum(VideoAnalytics.views), 0).label("total_views"),
+                func.coalesce(func.sum(VideoAnalytics.likes), 0).label("total_likes"),
+                func.coalesce(func.sum(VideoAnalytics.comments), 0).label("total_comments"),
             )
+            .join(Video, Video.id == VideoAnalytics.video_id)
+            .filter(Video.channel_id == channel.id)
+            .first()
         )
 
-        total_views = 0
-        total_likes = 0
-        total_comments = 0
+        # Top video by views - single query
+        top_video_row = (
+            db.query(
+                Video.title,
+                VideoAnalytics.views
+            )
+            .join(VideoAnalytics, Video.id == VideoAnalytics.video_id)
+            .filter(Video.channel_id == channel.id)
+            .order_by(VideoAnalytics.views.desc())
+            .first()
+        )
 
         top_video = None
-        top_views = -1
-
-        for video in videos:
-
-            analytics = (
-                AnalyticsRepository.get_by_video_id(
-                    db,
-                    video.id
-                )
-            )
-
-            if not analytics:
-                continue
-
-            total_views += analytics.views
-            total_likes += analytics.likes
-            total_comments += analytics.comments
-
-            if analytics.views > top_views:
-
-                top_views = analytics.views
-
-                top_video = {
-                    "title": video.title,
-                    "views": analytics.views
-                }
+        if top_video_row:
+            top_video = {
+                "title": top_video_row.title,
+                "views": top_video_row.views
+            }
 
         return {
             "channel": {
@@ -90,9 +71,9 @@ class DashboardService:
             },
 
             "totals": {
-                "views": total_views,
-                "likes": total_likes,
-                "comments": total_comments
+                "views": result.total_views,
+                "likes": result.total_likes,
+                "comments": result.total_comments
             },
 
             "top_video": top_video
@@ -100,166 +81,225 @@ class DashboardService:
     
     @staticmethod
     def get_videos(
-        db,
-        user_id: int
+        db: Session,
+        user_id: int,
+        page: int = 1,
+        page_size: int = 20
     ):
         
         channel = (
-            ChannelRepository.get_by_user_id(
-                db,
-                user_id
-            )
+            db.query(Channel)
+            .filter(Channel.user_id == user_id)
+            .first()
         )
 
         if not channel:
-            return []
+            return {
+                "items": [],
+                "page": page,
+                "page_size": page_size,
+                "total": 0
+            }
 
-        videos = (
-            VideoRepository.get_by_channel_id(
-                db,
-                channel.id
+        # Single JOIN query with pagination
+        query = (
+            db.query(
+                Video.id,
+                Video.youtube_video_id,
+                Video.title,
+                Video.published_at,
+                func.coalesce(VideoAnalytics.views, 0).label("views"),
+                func.coalesce(VideoAnalytics.likes, 0).label("likes"),
+                func.coalesce(VideoAnalytics.comments, 0).label("comments"),
             )
+            .outerjoin(VideoAnalytics, Video.id == VideoAnalytics.video_id)
+            .filter(Video.channel_id == channel.id)
+            .order_by(Video.published_at.desc())
         )
 
-        result = []
+        total = query.count()
 
-        for video in videos:
+        rows = (
+            query
+            .offset((page - 1) * page_size)
+            .limit(page_size)
+            .all()
+        )
 
-            analytics = (
-                AnalyticsRepository.get_by_video_id(
-                    db,
-                    video.id
-                )
-            )
+        result = [
+            {
+                "id": row.id,
+                "youtube_video_id": row.youtube_video_id,
+                "title": row.title,
+                "published_at": row.published_at,
+                "views": row.views,
+                "likes": row.likes,
+                "comments": row.comments
+            }
+            for row in rows
+        ]
 
-            result.append(
-                {
-                    "id": video.id,
-                    "youtube_video_id":
-                        video.youtube_video_id,
-                    "title": video.title,
-                    "published_at":
-                        video.published_at,
-                    "views":
-                        analytics.views
-                        if analytics else 0,
-                    "likes":
-                        analytics.likes
-                        if analytics else 0,
-                    "comments":
-                        analytics.comments
-                        if analytics else 0
-                }
-            )
-
-        return result
+        return {
+            "items": result,
+            "page": page,
+            "page_size": page_size,
+            "total": total
+        }
     
     @staticmethod
     def get_growth(
-        db,
-        user_id: int
+        db: Session,
+        user_id: int,
+        page: int = 1,
+        page_size: int = 20
     ):
 
         channel = (
-            ChannelRepository.get_by_user_id(
-                db,
-                user_id
-            )
+            db.query(Channel)
+            .filter(Channel.user_id == user_id)
+            .first()
         )
 
         if not channel:
-            return []
+            return {
+                "items": [],
+                "page": page,
+                "page_size": page_size,
+                "total": 0
+            }
 
-        videos = (
-            VideoRepository.get_by_channel_id(
-                db,
-                channel.id
-            )
+        # Base query: videos with >= 2 snapshots
+        video_ids_query = (
+            db.query(Video.id)
+            .join(VideoAnalyticsSnapshot, Video.id == VideoAnalyticsSnapshot.video_id)
+            .filter(Video.channel_id == channel.id)
+            .group_by(Video.id)
+            .having(func.count(VideoAnalyticsSnapshot.id) >= 2)
         )
+
+        total = video_ids_query.count()
+
+        # Paginate video IDs
+        paginated_video_tuples = (
+            video_ids_query
+            .offset((page - 1) * page_size)
+            .limit(page_size)
+            .all()
+        )
+        paginated_video_ids = [vid[0] for vid in paginated_video_tuples]
 
         result = []
 
-        for video in videos:
+        if paginated_video_ids:
+            # Batch fetch videos
+            videos = (
+                db.query(Video)
+                .filter(Video.id.in_(paginated_video_ids))
+                .all()
+            )
+            video_map = {video.id: video for video in videos}
 
-            snapshots = (
-                SnapshotRepository.get_by_video_id(
-                    db,
-                    video.id
+            # Batch fetch latest 2 snapshots per video using a window function
+            snapshot_ranked = (
+                db.query(
+                    VideoAnalyticsSnapshot.id,
+                    VideoAnalyticsSnapshot.video_id,
+                    VideoAnalyticsSnapshot.views,
+                    VideoAnalyticsSnapshot.likes,
+                    VideoAnalyticsSnapshot.comments,
+                    func.row_number()
+                        .over(
+                            partition_by=VideoAnalyticsSnapshot.video_id,
+                            order_by=VideoAnalyticsSnapshot.fetched_at.desc()
+                        )
+                        .label("rank")
                 )
+                .filter(VideoAnalyticsSnapshot.video_id.in_(paginated_video_ids))
+                .subquery()
             )
 
-            if len(snapshots) < 2:
-                continue
-
-            latest = snapshots[0]
-            previous = snapshots[1]
-
-            result.append(
-                {
-                    "title": video.title,
-                    "view_growth":
-                        latest.views
-                        - previous.views,
-                    "like_growth":
-                        latest.likes
-                        - previous.likes,
-                    "comment_growth":
-                        latest.comments
-                        - previous.comments
-                }
+            # Get top 2 snapshots per video
+            snapshot_rows = (
+                db.query(snapshot_ranked)
+                .filter(snapshot_ranked.c.rank <= 2)
+                .all()
             )
 
-        return result
+            # Group snapshots by video_id
+            from collections import defaultdict
+            snapshots_by_video = defaultdict(list)
+            for row in snapshot_rows:
+                snapshots_by_video[row.video_id].append(row)
+
+            # Build result preserving paginated order
+            for video_id in paginated_video_ids:
+                video = video_map.get(video_id)
+                if not video:
+                    continue
+
+                snapshots = snapshots_by_video.get(video_id, [])
+                if len(snapshots) < 2:
+                    continue
+
+                # Snapshots are ordered by fetched_at desc (from window func)
+                latest = snapshots[0]
+                previous = snapshots[1]
+
+                result.append(
+                    {
+                        "title": video.title,
+                        "view_growth":
+                            latest.views - previous.views,
+                        "like_growth":
+                            latest.likes - previous.likes,
+                        "comment_growth":
+                            latest.comments - previous.comments
+                    }
+                )
+
+        return {
+            "items": result,
+            "page": page,
+            "page_size": page_size,
+            "total": total
+        }
 
     @staticmethod
     def get_top_videos(
-        db,
+        db: Session,
         user_id: int
     ):
 
         channel = (
-            ChannelRepository.get_by_user_id(
-                db,
-                user_id
-            )
+            db.query(Channel)
+            .filter(Channel.user_id == user_id)
+            .first()
         )
 
         if not channel:
             return []
 
-        videos = (
-            VideoRepository.get_by_channel_id(
-                db,
-                channel.id
+        # Single JOIN query with ORDER BY and LIMIT
+        rows = (
+            db.query(
+                Video.title,
+                VideoAnalytics.views,
+                VideoAnalytics.likes,
+                VideoAnalytics.comments
             )
+            .join(VideoAnalytics, Video.id == VideoAnalytics.video_id)
+            .filter(Video.channel_id == channel.id)
+            .order_by(VideoAnalytics.views.desc())
+            .limit(10)
+            .all()
         )
 
-        result = []
-
-        for video in videos:
-
-            analytics = (
-                AnalyticsRepository.get_by_video_id(
-                    db,
-                    video.id
-                )
-            )
-
-            if not analytics:
-                continue
-
-            result.append(
-                {
-                    "title": video.title,
-                    "views": analytics.views,
-                    "likes": analytics.likes,
-                    "comments": analytics.comments
-                }
-            )
-
-        result.sort(
-            key=lambda x: x["views"],
-            reverse=True
-        )
-
-        return result[:10]
+        return [
+            {
+                "title": row.title,
+                "views": row.views,
+                "likes": row.likes,
+                "comments": row.comments
+            }
+            for row in rows
+        ]

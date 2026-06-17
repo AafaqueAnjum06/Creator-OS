@@ -1,3 +1,11 @@
+import pytest
+
+
+def test_database_connection(db):
+    """Test that the test database connection works."""
+    from sqlalchemy import text
+    result = db.execute(text("SELECT 1"))
+    assert result.scalar() == 1
 from sqlalchemy import text
 
 from app.core.database import engine

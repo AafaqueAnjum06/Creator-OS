@@ -55,7 +55,7 @@ class VideoRepository:
         )
 
         db.add(video)
-        db.commit()
+        db.flush()
         db.refresh(video)
 
         return video

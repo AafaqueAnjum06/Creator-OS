@@ -34,7 +34,8 @@ class Video(Base):
 
     published_at: Mapped[datetime] = mapped_column(
         DateTime,
-        nullable=False
+        nullable=False,
+        index=True
     )
 
     thumbnail_url: Mapped[str | None] = mapped_column(
@@ -49,7 +50,8 @@ class Video(Base):
 
     channel_id: Mapped[int] = mapped_column(
         ForeignKey("channels.id"),
-        nullable=False
+        nullable=False,
+        index=True
     )
 
     channel = relationship(

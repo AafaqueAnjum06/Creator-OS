@@ -12,6 +12,8 @@ from app.services.snapshot_service import (
     SnapshotService
 )
 
+from app.core.logger import logger
+
 
 class SyncService:
 
@@ -61,22 +63,24 @@ class SyncService:
             for video in videos
         }
 
-        response = (
-            YouTubeService.get_video_statistics(
-                access_token,
-                list(video_map.keys())
-            )
+        video_ids = list(video_map.keys())
+        all_items = YouTubeService.get_all_video_statistics(
+            access_token,
+            video_ids
         )
 
         synced_count = 0
 
-        for item in response["items"]:
+        for item in all_items:
 
             youtube_video_id = item["id"]
 
-            video = video_map[
+            video = video_map.get(
                 youtube_video_id
-            ]
+            )
+
+            if not video:
+                continue
 
             stats = item["statistics"]
 
@@ -128,6 +132,12 @@ class SyncService:
 
             synced_count += 1
 
+        db.commit()
+
+        logger.info(
+            "Analytics sync complete: user_id=%d, "
+            "videos_synced=%d",
+            user_id, synced_count
+        )
+
         return synced_count
-    
-    

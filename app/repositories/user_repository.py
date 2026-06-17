@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 
-from app.models import user
 from app.models.user import User
+
 
 class UserRepository:
 
@@ -58,7 +58,7 @@ class UserRepository:
         )
 
         db.add(user)
-        db.commit()
+        db.flush()
         db.refresh(user)
 
         return user
@@ -72,8 +72,7 @@ class UserRepository:
 
         user.google_refresh_token = refresh_token
 
-        db.commit()
-
+        db.flush()
         db.refresh(user)
 
         return user

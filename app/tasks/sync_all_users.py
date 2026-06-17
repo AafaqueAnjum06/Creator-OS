@@ -1,3 +1,4 @@
+import json
 from app.db.session import SessionLocal
 
 from app.repositories.user_repository import (
@@ -8,17 +9,33 @@ from app.services.full_sync_service import (
     FullSyncService
 )
 
+from app.core.logger import logger
+
 db = SessionLocal()
 
-users = UserRepository.get_all(db)
+try:
+    users = UserRepository.get_all(db)
+    successful = 0
+    failed = 0
 
-for user in users:
+    for user in users:
+        try:
+            result = FullSyncService.sync_user(
+                db,
+                user.id
+            )
+            logger.info("Successfully synced user %s: %s", user.email, result)
+            successful += 1
+        except Exception as e:
+            logger.error("Failed to sync user %s. Error: %s", user.email, str(e))
+            failed += 1
 
-    result = FullSyncService.sync_user(
-        db,
-        user.id
-    )
+    summary = {
+        "successful": successful,
+        "failed": failed
+    }
+    print(json.dumps(summary, indent=2))
+    logger.info("Batch sync completed: %s", summary)
 
-    print(result)
-
-db.close()
+finally:
+    db.close()

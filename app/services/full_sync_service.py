@@ -1,5 +1,7 @@
+from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 
+from app.core.logger import logger
 from app.repositories.user_repository import (
     UserRepository
 )
@@ -32,79 +34,101 @@ class FullSyncService:
         db: Session,
         user_id: int
     ):
+        logger.info("Sync start for user_id=%d", user_id)
 
-        refresh_token = (
-            UserRepository.get_refresh_token(
-                db,
-                user_id
-            )
-        )
-
-        if not refresh_token:
-            raise Exception(
-                "No refresh token found"
+        try:
+            refresh_token = (
+                UserRepository.get_refresh_token(
+                    db,
+                    user_id
+                )
             )
 
-        access_token = (
-            GoogleTokenService.refresh_access_token(
-                refresh_token
-            )
-        )
+            if not refresh_token:
+                raise Exception(
+                    "No refresh token found"
+                )
 
-        channel_response = (
-            YouTubeService.get_my_channel(
-                access_token
-            )
-        )
-
-        if not channel_response["items"]:
-            raise Exception(
-                "No YouTube channel found"
+            access_token = (
+                GoogleTokenService.refresh_access_token(
+                    refresh_token
+                )
             )
 
-        channel_data = (
-            channel_response["items"][0]
-        )
-
-        channel = (
-            ChannelService.get_or_create_channel(
-                db=db,
-                user_id=user_id,
-                channel_data=channel_data
+            channel_response = (
+                YouTubeService.get_my_channel(
+                    access_token
+                )
             )
-        )
 
-        playlist_id = (
-            YouTubeService.get_uploads_playlist_id(
-                access_token
+            if not channel_response["items"]:
+                raise Exception(
+                    "No YouTube channel found"
+                )
+
+            channel_data = (
+                channel_response["items"][0]
             )
-        )
 
-        videos_response = (
-            YouTubeService.get_videos_from_playlist(
-                access_token,
-                playlist_id
+            channel = (
+                ChannelService.get_or_create_channel(
+                    db=db,
+                    user_id=user_id,
+                    channel_data=channel_data
+                )
             )
-        )
 
-        videos_created = (
-            VideoSyncService.sync_videos(
-                db=db,
-                channel=channel,
-                youtube_response=videos_response
+            playlist_id = (
+                YouTubeService.get_uploads_playlist_id(
+                    access_token
+                )
             )
-        )
 
-        analytics_synced = (
-            SyncService.sync_analytics(
-                db=db,
-                user_id=user_id
+            all_videos = (
+                YouTubeService.get_all_videos_from_playlist(
+                    access_token,
+                    playlist_id
+                )
             )
-        )
 
-        return {
-            "status": "success",
-            "channel": channel.title,
-            "videos_created": videos_created,
-            "analytics_synced": analytics_synced
-        }
+            videos_created = (
+                VideoSyncService.sync_videos(
+                    db=db,
+                    channel=channel,
+                    youtube_items=all_videos
+                )
+            )
+
+            analytics_synced = (
+                SyncService.sync_analytics(
+                    db=db,
+                    user_id=user_id
+                )
+            )
+
+            channel.last_synced_at = datetime.now(timezone.utc)
+            db.flush()
+
+            db.commit()
+
+            logger.info(
+                "Sync success for user_id=%d, channel=%s, "
+                "videos_created=%d, analytics_synced=%d",
+                user_id, channel.title,
+                videos_created, analytics_synced
+            )
+
+            return {
+                "status": "success",
+                "channel": channel.title,
+                "videos_created": videos_created,
+                "analytics_synced": analytics_synced
+            }
+
+        except Exception as e:
+            db.rollback()
+            logger.error(
+                "Sync failure for user_id=%d: %s",
+                user_id, str(e)
+            )
+            raise

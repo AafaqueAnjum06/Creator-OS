@@ -6,6 +6,8 @@ from app.repositories.video_repository import (
     VideoRepository
 )
 
+from app.core.logger import logger
+
 
 class VideoSyncService:
 
@@ -13,12 +15,12 @@ class VideoSyncService:
     def sync_videos(
         db: Session,
         channel,
-        youtube_response
+        youtube_items: list
     ):
 
         created_count = 0
 
-        for item in youtube_response["items"]:
+        for item in youtube_items:
 
             snippet = item["snippet"]
 
@@ -56,5 +58,13 @@ class VideoSyncService:
             )
 
             created_count += 1
+
+        db.commit()
+
+        logger.info(
+            "Video sync complete: channel_id=%d, "
+            "videos_created=%d",
+            channel.id, created_count
+        )
 
         return created_count

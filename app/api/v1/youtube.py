@@ -1,4 +1,4 @@
-from urllib import response
+from datetime import datetime, timezone
 
 from fastapi import APIRouter
 from fastapi import Depends
@@ -11,15 +11,12 @@ from app.api.dependencies import get_current_user
 from app.models.user import User
 
 from app.repositories.user_repository import UserRepository
+from app.repositories.channel_repository import ChannelRepository
 
 from app.services.google_token_service import GoogleTokenService
 from app.services.youtube_service import YouTubeService
 
 from app.services.channel_service import ChannelService
-
-from app.repositories.channel_repository import (
-    ChannelRepository
-)
 
 from app.services.video_sync_service import (
     VideoSyncService
@@ -29,13 +26,18 @@ from app.services.sync_service import (
     SyncService
 )
 
+from app.schemas.common import SuccessResponse
+from app.schemas.youtube import ConnectChannelData, SyncVideosData, SyncAnalyticsData
+
+from app.core.logger import logger
+
 router = APIRouter(
     prefix="/youtube",
     tags=["YouTube"]
 )
 
 
-@router.get("/connect")
+@router.get("/connect", response_model=SuccessResponse[ConnectChannelData])
 def connect_youtube(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
@@ -68,14 +70,19 @@ def connect_youtube(
         )
     )
 
+    db.commit()
+
     return {
-        "id": channel.id,
-        "title": channel.title,
-        "youtube_channel_id":
-            channel.youtube_channel_id
+        "success": True,
+        "data": {
+            "id": channel.id,
+            "title": channel.title,
+            "youtube_channel_id":
+                channel.youtube_channel_id
+        }
     }
 
-@router.get("/sync-videos")
+@router.get("/sync-videos", response_model=SuccessResponse[SyncVideosData])
 def sync_videos(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
@@ -102,7 +109,10 @@ def sync_videos(
     if channel is None:
 
         return {
-            "error": "Connect channel first"
+            "success": False,
+            "error": {
+                "message": "Connect channel first"
+            }
         }
 
     playlist_id = (
@@ -111,8 +121,8 @@ def sync_videos(
         )
     )
 
-    videos_response = (
-        YouTubeService.get_videos_from_playlist(
+    all_videos = (
+        YouTubeService.get_all_videos_from_playlist(
             access_token,
             playlist_id
         )
@@ -122,15 +132,27 @@ def sync_videos(
         VideoSyncService.sync_videos(
             db,
             channel,
-            videos_response
+            all_videos
         )
     )
 
+    channel.last_synced_at = datetime.now(timezone.utc)
+    db.commit()
+
+    logger.info(
+        "Video sync endpoint: user_id=%d, "
+        "videos_created=%d",
+        current_user.id, created_count
+    )
+
     return {
-        "videos_created": created_count
+        "success": True,
+        "data": {
+            "videos_created": created_count
+        }
     }
 
-@router.get("/sync-analytics")
+@router.get("/sync-analytics", response_model=SuccessResponse[SyncAnalyticsData])
 def sync_analytics(
     current_user: User = Depends(
         get_current_user
@@ -145,9 +167,24 @@ def sync_analytics(
         )
     )
 
+    channel = ChannelRepository.get_by_user_id(
+        db,
+        current_user.id
+    )
+
+    if channel:
+        channel.last_synced_at = datetime.now(timezone.utc)
+        db.commit()
+
+    logger.info(
+        "Analytics sync endpoint: user_id=%d, "
+        "videos_synced=%d",
+        current_user.id, synced_count
+    )
+
     return {
-        "message":
-            "Analytics synced successfully",
-        "videos_synced":
-            synced_count
+        "success": True,
+        "data": {
+            "videos_synced": synced_count
+        }
     }

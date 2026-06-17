@@ -2,6 +2,8 @@ from sqlalchemy.orm import Session
 
 from app.repositories.user_repository import UserRepository
 
+from app.core.logger import logger
+
 
 class AuthService:
 
@@ -23,13 +25,16 @@ class AuthService:
         if user:
             return user
 
-        return UserRepository.create(
+        user = UserRepository.create(
             db=db,
             google_id=google_id,
             email=email,
             name=name,
             picture=picture,
         )
+
+        db.commit()
+        return user
     
     @staticmethod
     def save_refresh_token(
@@ -38,8 +43,11 @@ class AuthService:
         refresh_token: str
     ):
 
-        return UserRepository.update_refresh_token(
+        result = UserRepository.update_refresh_token(
             db,
             user,
             refresh_token
         )
+
+        db.commit()
+        return result

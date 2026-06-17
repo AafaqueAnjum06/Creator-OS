@@ -39,7 +39,7 @@ class AnalyticsRepository:
         )
 
         db.add(analytics)
-        db.commit()
+        db.flush()
         db.refresh(analytics)
 
         return analytics
@@ -58,7 +58,7 @@ class AnalyticsRepository:
         analytics.likes = likes
         analytics.comments = comments
 
-        db.commit()
+        db.flush()
         db.refresh(analytics)
 
         return analytics

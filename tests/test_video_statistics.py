@@ -1,64 +1,39 @@
-from app.db.session import SessionLocal
+import pytest
+from unittest.mock import patch, MagicMock
+from app.services.youtube_service import YouTubeService
 
-from app.repositories.user_repository import (
-    UserRepository
-)
 
-from app.repositories.video_repository import (
-    VideoRepository
-)
+def test_get_video_statistics_batch():
+    """Test fetching video statistics for a batch of IDs."""
+    mock_response = {
+        "items": [
+            {"id": "vid_1", "statistics": {"viewCount": "100", "likeCount": "10", "commentCount": "5"}},
+            {"id": "vid_2", "statistics": {"viewCount": "200", "likeCount": "20", "commentCount": "10"}},
+        ]
+    }
 
-from app.repositories.channel_repository import (
-    ChannelRepository
-)
+    with patch(
+        "app.services.youtube_service.YouTubeService.build_client"
+    ) as mock_build:
+        mock_youtube = MagicMock()
+        mock_build.return_value = mock_youtube
+        mock_youtube.videos().list().execute.return_value = mock_response
 
-from app.services.google_token_service import (
-    GoogleTokenService
-)
+        result = YouTubeService.get_video_statistics("test_token", ["vid_1", "vid_2"])
+        assert len(result["items"]) == 2
 
-from app.services.youtube_service import (
-    YouTubeService
-)
 
-db = SessionLocal()
+def test_get_all_video_statistics_splits_into_batches():
+    """Test that statistics are properly batched when > 50 IDs."""
+    video_ids = [f"vid_{i}" for i in range(100)]
 
-user = UserRepository.get_by_email(
-    db,
-    "aafaqueanjum9794@gmail.com"
-)
-
-access_token = (
-    GoogleTokenService.refresh_access_token(
-        user.google_refresh_token
-    )
-)
-
-channel = (
-    ChannelRepository.get_by_user_id(
-        db,
-        user.id
-    )
-)
-
-videos = (
-    VideoRepository.get_by_channel_id(
-        db,
-        channel.id
-    )
-)
-
-video_ids = [
-    video.youtube_video_id
-    for video in videos
-]
-
-response = (
-    YouTubeService.get_video_statistics(
-        access_token,
-        video_ids
-    )
-)
-
-print(response)
-
-db.close()
+    with patch.object(
+        YouTubeService,
+        "get_video_statistics",
+        side_effect=[
+            {"items": [{"id": f"vid_{i}"} for i in range(50)]},
+            {"items": [{"id": f"vid_{i}"} for i in range(50, 100)]},
+        ]
+    ):
+        items = YouTubeService.get_all_video_statistics("test_token", video_ids)
+        assert len(items) == 100

@@ -1,5 +1,3 @@
-import token
-
 from fastapi import APIRouter
 from fastapi import Request
 from fastapi import Depends
@@ -15,6 +13,13 @@ from app.services.auth_service import AuthService
 from app.core.security import create_access_token
 
 from app.models.user import User
+
+from app.schemas.common import SuccessResponse
+from app.schemas.auth import UserData
+
+from fastapi.responses import RedirectResponse
+
+from app.core.logger import logger
 
 router = APIRouter(
     prefix="/auth",
@@ -43,9 +48,7 @@ async def callback(
         request
     )
 
-    print("\nTOKEN RESPONSE:")
-    print(token)
-    print("\n")
+    logger.info("Google OAuth login successful")
 
     user_info = token["userinfo"]
 
@@ -56,7 +59,9 @@ async def callback(
         name=user_info["name"],
         picture=user_info.get("picture"),
     )
-    
+
+    logger.info("Login success: user_id=%d", user.id)
+
     refresh_token = token.get("refresh_token")
 
     if refresh_token:
@@ -73,20 +78,34 @@ async def callback(
         }
     )
 
-    return {
-        "access_token": access_token,
-        "token_type": "bearer"
-    }
+    response = RedirectResponse(
+        url=f"{settings.FRONTEND_URL}/auth/callback"
+    )
+
+    response.set_cookie(
+        key="access_token",
+        value=access_token,
+        httponly=True,
+        samesite="lax",
+        secure=settings.SECURE_COOKIES,
+        max_age=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        path="/",
+    )
+
+    return response
 
 
-@router.get("/me")
+@router.get("/me", response_model=SuccessResponse[UserData])
 def get_me(
     current_user: User = Depends(get_current_user)
 ):
 
     return {
-        "id": current_user.id,
-        "email": current_user.email,
-        "name": current_user.name,
-        "picture": current_user.picture,
+        "success": True,
+        "data": {
+            "id": current_user.id,
+            "email": current_user.email,
+            "name": current_user.name,
+            "picture": current_user.picture,
+        }
     }

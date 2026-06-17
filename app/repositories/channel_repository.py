@@ -57,7 +57,7 @@ class ChannelRepository:
         )
 
         db.add(channel)
-        db.commit()
+        db.flush()
         db.refresh(channel)
 
         return channel
@@ -83,7 +83,7 @@ class ChannelRepository:
         channel.video_count = video_count
         channel.view_count = view_count
 
-        db.commit()
+        db.flush()
         db.refresh(channel)
 
         return channel
