@@ -12,9 +12,13 @@ from app.models.user import User
 
 from app.schemas.common import SuccessResponse, PaginatedData
 from app.schemas.dashboard import VideoItem, GrowthItem, TopVideoItem
+from app.schemas.analytics import AnalyticsTimeSeriesData
 
 from app.services.dashboard_service import (
     DashboardService
+)
+from app.services.analytics_time_service import (
+    AnalyticsTimeService
 )
 
 router = APIRouter(
@@ -101,4 +105,52 @@ def get_top_videos(
     return {
         "success": True,
         "data": data
+    }
+
+
+@router.get(
+    "/analytics/daily",
+    response_model=SuccessResponse[AnalyticsTimeSeriesData],
+)
+def get_daily_analytics(
+    days: int = 30,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if days < 1 or days > 365:
+        days = 30
+
+    data = AnalyticsTimeService.get_daily_series(
+        db=db,
+        user_id=current_user.id,
+        days=days,
+    )
+
+    return {
+        "success": True,
+        "data": data,
+    }
+
+
+@router.get(
+    "/analytics/weekly",
+    response_model=SuccessResponse[AnalyticsTimeSeriesData],
+)
+def get_weekly_analytics(
+    weeks: int = 12,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if weeks < 1 or weeks > 104:
+        weeks = 12
+
+    data = AnalyticsTimeService.get_weekly_series(
+        db=db,
+        user_id=current_user.id,
+        weeks=weeks,
+    )
+
+    return {
+        "success": True,
+        "data": data,
     }

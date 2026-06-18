@@ -10,6 +10,7 @@ class VideoItem(BaseModel):
     views: int
     likes: int
     comments: int
+    thumbnail_url: str | None = None
 
 
 class GrowthItem(BaseModel):

@@ -1,3 +1,5 @@
+import secrets
+
 from fastapi import APIRouter
 from fastapi import Request
 from fastapi import Depends
@@ -30,11 +32,15 @@ router = APIRouter(
 @router.get("/login")
 async def login(request: Request):
 
+    nonce = secrets.token_urlsafe(32)
+    request.session["nonce"] = nonce
+
     return await oauth.google.authorize_redirect(
-    request,
-    settings.GOOGLE_REDIRECT_URI,
-    access_type="offline",
-    prompt="consent"
+        request,
+        settings.GOOGLE_REDIRECT_URI,
+        access_type="offline",
+        prompt="consent",
+        nonce=nonce,
     )
 
 
@@ -44,13 +50,24 @@ async def callback(
     db: Session = Depends(get_db)
 ):
 
-    token = await oauth.google.authorize_access_token(
-        request
-    )
+    try:
+        token = await oauth.google.authorize_access_token(request)
+    except Exception as e:
+        logger.exception("OAuth token exchange failed: %s", str(e))
+        return RedirectResponse(url=f"{settings.FRONTEND_URL}/?error=token_exchange_failed")
 
-    logger.info("Google OAuth login successful")
-
-    user_info = token["userinfo"]
+    try:
+        user_info = token.get("userinfo")
+        if not user_info:
+            resp = await oauth.google.get(
+                "https://www.googleapis.com/oauth2/v3/userinfo",
+                token=token,
+            )
+            resp.raise_for_status()
+            user_info = resp.json()
+    except Exception as e:
+        logger.exception("Failed to fetch user info from Google: %s", str(e))
+        return RedirectResponse(url=f"{settings.FRONTEND_URL}/?error=userinfo_failed")
 
     user = AuthService.get_or_create_user(
         db=db,
@@ -92,6 +109,13 @@ async def callback(
         path="/",
     )
 
+    return response
+
+
+@router.get("/logout")
+async def logout():
+    response = RedirectResponse(url=settings.FRONTEND_URL)
+    response.delete_cookie(key="access_token", path="/")
     return response
 
 

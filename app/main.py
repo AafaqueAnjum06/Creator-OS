@@ -32,7 +32,11 @@ app.add_middleware(
 
 app.add_middleware(
     SessionMiddleware,
-    secret_key=settings.JWT_SECRET_KEY
+    secret_key=settings.JWT_SECRET_KEY,
+    max_age=None,
+    session_cookie="session",
+    same_site="lax",
+    https_only=settings.SECURE_COOKIES
 )
 
 

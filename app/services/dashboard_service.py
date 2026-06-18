@@ -108,6 +108,7 @@ class DashboardService:
                 Video.youtube_video_id,
                 Video.title,
                 Video.published_at,
+                Video.thumbnail_url,
                 func.coalesce(VideoAnalytics.views, 0).label("views"),
                 func.coalesce(VideoAnalytics.likes, 0).label("likes"),
                 func.coalesce(VideoAnalytics.comments, 0).label("comments"),
@@ -134,7 +135,8 @@ class DashboardService:
                 "published_at": row.published_at,
                 "views": row.views,
                 "likes": row.likes,
-                "comments": row.comments
+                "comments": row.comments,
+                "thumbnail_url": row.thumbnail_url,
             }
             for row in rows
         ]

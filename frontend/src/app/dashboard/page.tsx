@@ -1,52 +1,110 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { api } from "@/lib/api";
+import { useQuery } from "@tanstack/react-query";
+import { getOverview, isOverviewData } from "@/services/dashboard.service";
+import { getApiError } from "@/lib/api";
+import { PageHeader } from "@/components/page-header";
+import { OverviewCards } from "@/features/dashboard/overview-cards";
+import { ChannelHeader } from "@/features/dashboard/channel-header";
+import { TopVideoCard } from "@/features/dashboard/top-video-card";
+import { EngagementSummary } from "@/features/dashboard/engagement-summary";
+import { SkeletonCard } from "@/components/skeleton-card";
+import { EmptyState } from "@/components/empty-state";
+import { ErrorBoundary } from "@/components/error-boundary";
+import { Video, AlertCircle } from "lucide-react";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL ||
   "http://localhost:8000/api/v1";
 
-export default function DashboardPage() {
-  const [status, setStatus] = useState<
-    "loading" | "authenticated" | "unauthenticated"
-  >("loading");
+function DashboardContent() {
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: ["dashboard", "overview"],
+    queryFn: getOverview,
+    staleTime: 30 * 1000,
+  });
 
-  useEffect(() => {
-    api
-      .get("/auth/me")
-      .then(() => setStatus("authenticated"))
-      .catch(() => setStatus("unauthenticated"));
-  }, []);
-
-  if (status === "loading") {
+  if (isLoading) {
     return (
-      <main className="min-h-screen flex items-center justify-center">
-        <p>Loading...</p>
-      </main>
+      <div className="space-y-8">
+        <SkeletonCard lines={2} />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <SkeletonCard key={i} lines={0} />
+          ))}
+        </div>
+        <SkeletonCard lines={4} />
+      </div>
     );
   }
 
-  if (status === "unauthenticated") {
+  if (isError) {
     return (
-      <main className="min-h-screen flex items-center justify-center">
-        <button
-          onClick={() =>
-            (window.location.href = `${API_BASE}/auth/login`)
-          }
-          className="border px-6 py-3 rounded-lg"
-        >
-          Login with Google
-        </button>
-      </main>
+      <EmptyState
+        icon={AlertCircle}
+        title="Failed to load dashboard"
+        description={getApiError(error)}
+        action={{ label: "Retry", onClick: () => refetch() }}
+      />
+    );
+  }
+
+  if (!data) return null;
+
+  // No channel connected
+  if (!isOverviewData(data)) {
+    return (
+      <EmptyState
+        icon={Video}
+        title="No channel connected"
+        description="Connect your YouTube channel to start tracking your analytics. Click the button below to authorize access."
+        action={{
+          label: "Connect Channel",
+          onClick: () => {
+            window.location.href = `${API_BASE}/auth/login`;
+          },
+        }}
+      />
     );
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center">
-      <h1 className="text-4xl font-bold">
-        Creator Analytics Assistant
-      </h1>
-    </main>
+    <div className="space-y-8">
+      <PageHeader
+        title="Dashboard"
+        description={`Welcome back! Here's your channel overview.`}
+      />
+
+      <ChannelHeader data={data} />
+
+      <OverviewCards data={data} />
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <EngagementSummary totals={data.totals} />
+        {data.top_video ? (
+          <TopVideoCard video={data.top_video} />
+        ) : (
+          <div className="flex min-h-[200px] items-center justify-center rounded-xl border border-border bg-card p-6">
+            <p className="text-sm text-muted-foreground">
+              No top video data yet. Sync your videos to get started.
+            </p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default function DashboardPage() {
+  return (
+    <ErrorBoundary>
+      <DashboardContent />
+    </ErrorBoundary>
   );
 }
