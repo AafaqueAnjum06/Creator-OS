@@ -2,6 +2,8 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter
 from fastapi import Depends
+from fastapi import HTTPException
+from fastapi import status
 
 from sqlalchemy.orm import Session
 
@@ -107,13 +109,10 @@ def sync_videos(
     )
 
     if channel is None:
-
-        return {
-            "success": False,
-            "error": {
-                "message": "Connect channel first"
-            }
-        }
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Connect a channel first before syncing videos"
+        )
 
     playlist_id = (
         YouTubeService.get_uploads_playlist_id(

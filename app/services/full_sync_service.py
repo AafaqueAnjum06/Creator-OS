@@ -5,6 +5,9 @@ from app.core.logger import logger
 from app.repositories.user_repository import (
     UserRepository
 )
+from app.repositories.channel_repository import (
+    ChannelRepository
+)
 
 from app.services.google_token_service import (
     GoogleTokenService
@@ -66,38 +69,45 @@ class FullSyncService:
                     "No YouTube channel found"
                 )
 
-            channel_data = (
-                channel_response["items"][0]
-            )
+            total_videos_created = 0
+            synced_channels = []
 
-            channel = (
-                ChannelService.get_or_create_channel(
-                    db=db,
-                    user_id=user_id,
-                    channel_data=channel_data
-                )
-            )
+            for channel_data in channel_response["items"]:
 
-            playlist_id = (
-                YouTubeService.get_uploads_playlist_id(
-                    access_token
+                channel = (
+                    ChannelService.get_or_create_channel(
+                        db=db,
+                        user_id=user_id,
+                        channel_data=channel_data
+                    )
                 )
-            )
 
-            all_videos = (
-                YouTubeService.get_all_videos_from_playlist(
-                    access_token,
-                    playlist_id
+                playlist_id = (
+                    YouTubeService.get_uploads_playlist_id(
+                        access_token
+                    )
                 )
-            )
 
-            videos_created = (
-                VideoSyncService.sync_videos(
-                    db=db,
-                    channel=channel,
-                    youtube_items=all_videos
+                all_videos = (
+                    YouTubeService.get_all_videos_from_playlist(
+                        access_token,
+                        playlist_id
+                    )
                 )
-            )
+
+                videos_created = (
+                    VideoSyncService.sync_videos(
+                        db=db,
+                        channel=channel,
+                        youtube_items=all_videos
+                    )
+                )
+
+                channel.last_synced_at = datetime.now(timezone.utc)
+                db.flush()
+
+                total_videos_created += videos_created
+                synced_channels.append(channel.title)
 
             analytics_synced = (
                 SyncService.sync_analytics(
@@ -106,22 +116,19 @@ class FullSyncService:
                 )
             )
 
-            channel.last_synced_at = datetime.now(timezone.utc)
-            db.flush()
-
             db.commit()
 
             logger.info(
-                "Sync success for user_id=%d, channel=%s, "
+                "Sync success for user_id=%d, channels=%s, "
                 "videos_created=%d, analytics_synced=%d",
-                user_id, channel.title,
-                videos_created, analytics_synced
+                user_id, ", ".join(synced_channels),
+                total_videos_created, analytics_synced
             )
 
             return {
                 "status": "success",
-                "channel": channel.title,
-                "videos_created": videos_created,
+                "channels": synced_channels,
+                "videos_created": total_videos_created,
                 "analytics_synced": analytics_synced
             }
 

@@ -72,7 +72,7 @@ def test_overview_with_channel(client, sample_user, db, channel_with_data):
     assert response.status_code == 200
     data = response.json()
     assert data["success"] is True
-    assert "channel" in data["data"] or "message" in data["data"]
+    assert ("channel" in data["data"] and "channels" in data["data"]) or "message" in data["data"]
 
 
 def test_videos_no_channel(client, sample_user, db):

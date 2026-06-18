@@ -13,6 +13,7 @@ from app.db.session import SessionLocal
 from app.core.security import verify_token
 
 from app.repositories.user_repository import UserRepository
+from app.repositories.token_blacklist_repository import TokenBlacklistRepository
 
 
 oauth2_scheme = OAuth2PasswordBearer(
@@ -57,6 +58,13 @@ def get_current_user(
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Invalid token"
+            )
+
+        jti = payload.get("jti")
+        if jti and TokenBlacklistRepository.is_blacklisted(db, jti):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Token has been revoked"
             )
 
         user = UserRepository.get_by_id(

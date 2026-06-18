@@ -12,6 +12,7 @@ class Settings(BaseSettings):
 
     JWT_SECRET_KEY: str
     JWT_ALGORITHM: str = "HS256"
+    SESSION_SECRET_KEY: str | None = None
 
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
 

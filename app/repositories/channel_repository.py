@@ -6,6 +6,18 @@ from app.models.channel import Channel
 class ChannelRepository:
 
     @staticmethod
+    def get_by_id(
+        db: Session,
+        channel_id: int
+    ) -> Channel | None:
+
+        return (
+            db.query(Channel)
+            .filter(Channel.id == channel_id)
+            .first()
+        )
+
+    @staticmethod
     def get_by_youtube_channel_id(
         db: Session,
         youtube_channel_id: str
@@ -29,6 +41,18 @@ class ChannelRepository:
             db.query(Channel)
             .filter(Channel.user_id == user_id)
             .first()
+        )
+
+    @staticmethod
+    def get_all_by_user_id(
+        db: Session,
+        user_id: int
+    ) -> list[Channel]:
+
+        return (
+            db.query(Channel)
+            .filter(Channel.user_id == user_id)
+            .all()
         )
 
     @staticmethod

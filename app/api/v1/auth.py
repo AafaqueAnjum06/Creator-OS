@@ -1,4 +1,5 @@
 import secrets
+import asyncio
 
 from fastapi import APIRouter
 from fastapi import Request
@@ -12,9 +13,13 @@ from app.api.dependencies import get_current_user
 
 from app.services.auth_service import AuthService
 
-from app.core.security import create_access_token
+from app.core.security import create_access_token, verify_token
 
 from app.models.user import User
+
+from app.repositories.token_blacklist_repository import (
+    TokenBlacklistRepository
+)
 
 from app.schemas.common import SuccessResponse
 from app.schemas.auth import UserData
@@ -22,6 +27,8 @@ from app.schemas.auth import UserData
 from fastapi.responses import RedirectResponse
 
 from app.core.logger import logger
+
+from datetime import datetime, timezone
 
 router = APIRouter(
     prefix="/auth",
@@ -50,8 +57,14 @@ async def callback(
     db: Session = Depends(get_db)
 ):
 
+    stored_nonce = request.session.pop("nonce", None)
+
+    if not stored_nonce:
+        logger.warning("Missing nonce in session — possible CSRF")
+        return RedirectResponse(url=f"{settings.FRONTEND_URL}/?error=csrf_missing_nonce")
+
     try:
-        token = await oauth.google.authorize_access_token(request)
+        token = await oauth.google.authorize_access_token(request, nonce=stored_nonce)
     except Exception as e:
         logger.exception("OAuth token exchange failed: %s", str(e))
         return RedirectResponse(url=f"{settings.FRONTEND_URL}/?error=token_exchange_failed")
@@ -69,7 +82,8 @@ async def callback(
         logger.exception("Failed to fetch user info from Google: %s", str(e))
         return RedirectResponse(url=f"{settings.FRONTEND_URL}/?error=userinfo_failed")
 
-    user = AuthService.get_or_create_user(
+    user = await asyncio.to_thread(
+        AuthService.get_or_create_user,
         db=db,
         google_id=user_info["sub"],
         email=user_info["email"],
@@ -82,8 +96,8 @@ async def callback(
     refresh_token = token.get("refresh_token")
 
     if refresh_token:
-
-        AuthService.save_refresh_token(
+        await asyncio.to_thread(
+            AuthService.save_refresh_token,
             db,
             user,
             refresh_token
@@ -113,9 +127,29 @@ async def callback(
 
 
 @router.get("/logout")
-async def logout():
+async def logout(
+    request: Request,
+    db: Session = Depends(get_db)
+):
+    access_token = request.cookies.get("access_token")
+    if access_token:
+        try:
+            payload = await asyncio.to_thread(verify_token, access_token)
+            jti = payload.get("jti")
+            exp = payload.get("exp")
+            if jti and exp:
+                expires_at = datetime.fromtimestamp(exp, tz=timezone.utc)
+                await asyncio.to_thread(
+                    TokenBlacklistRepository.add,
+                    db, jti, expires_at
+                )
+                db.commit()
+        except Exception:
+            pass
+
     response = RedirectResponse(url=settings.FRONTEND_URL)
     response.delete_cookie(key="access_token", path="/")
+    request.session.pop("nonce", None)
     return response
 
 

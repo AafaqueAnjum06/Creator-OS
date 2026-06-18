@@ -1,3 +1,6 @@
+import time
+import threading
+
 from fastapi import FastAPI, Request, status, Depends
 from fastapi.exceptions import RequestValidationError, HTTPException
 from fastapi.responses import JSONResponse
@@ -15,6 +18,60 @@ from app.api.v1.auth import router as auth_router
 from app.api.v1.youtube import router as youtube_router
 from app.api.v1.dashboard import router as dashboard_router
 
+RATE_LIMIT_REQUESTS = 100
+RATE_LIMIT_WINDOW = 120
+
+
+class InMemoryRateLimiter:
+    def __init__(self):
+        self._requests: dict[str, list[float]] = {}
+        self._lock = threading.Lock()
+
+    def is_allowed(self, key: str) -> bool:
+        now = time.time()
+        cutoff = now - RATE_LIMIT_WINDOW
+        with self._lock:
+            timestamps = self._requests.get(key, [])
+            timestamps = [t for t in timestamps if t > cutoff]
+            if len(timestamps) >= RATE_LIMIT_REQUESTS:
+                return False
+            timestamps.append(now)
+            self._requests[key] = timestamps
+        return True
+
+
+rate_limiter = InMemoryRateLimiter()
+
+
+class RateLimitMiddleware:
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        path = scope.get("path", "")
+        if path.startswith("/api/v1"):
+            client = scope.get("client")
+            client_ip = client[0] if client else "unknown"
+            if not rate_limiter.is_allowed(client_ip):
+                response = JSONResponse(
+                    status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                    content={
+                        "success": False,
+                        "error": {
+                            "message": "Rate limit exceeded. Try again later."
+                        }
+                    }
+                )
+                await response(scope, receive, send)
+                return
+
+        await self.app(scope, receive, send)
+
+
 app = FastAPI(
     title="Creator Analytics Assistant",
     version="2.0.0"
@@ -30,15 +87,17 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+session_secret = settings.SESSION_SECRET_KEY or settings.JWT_SECRET_KEY
 app.add_middleware(
     SessionMiddleware,
-    secret_key=settings.JWT_SECRET_KEY,
+    secret_key=session_secret,
     max_age=None,
     session_cookie="session",
     same_site="lax",
     https_only=settings.SECURE_COOKIES
 )
 
+app.add_middleware(RateLimitMiddleware)
 
 API_VERSION = "2.0.0"
 

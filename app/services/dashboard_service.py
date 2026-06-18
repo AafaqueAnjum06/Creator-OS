@@ -12,23 +12,43 @@ from app.core.logger import logger
 class DashboardService:
 
     @staticmethod
+    def _get_channel_ids(
+        db: Session,
+        user_id: int
+    ) -> list[int]:
+        rows = (
+            db.query(Channel.id)
+            .filter(Channel.user_id == user_id)
+            .all()
+        )
+        return [row[0] for row in rows]
+
+    @staticmethod
+    def _get_channels(
+        db: Session,
+        user_id: int
+    ) -> list[Channel]:
+        return (
+            db.query(Channel)
+            .filter(Channel.user_id == user_id)
+            .all()
+        )
+
+    @staticmethod
     def get_dashboard(
         db: Session,
         user_id: int
     ):
 
-        channel = (
-            db.query(Channel)
-            .filter(Channel.user_id == user_id)
-            .first()
-        )
+        channels = DashboardService._get_channels(db, user_id)
 
-        if not channel:
+        if not channels:
             return {
                 "message": "No channel connected"
             }
 
-        # Single query: aggregate analytics + top video
+        channel_ids = [c.id for c in channels]
+
         result = (
             db.query(
                 func.coalesce(func.sum(VideoAnalytics.views), 0).label("total_views"),
@@ -36,18 +56,17 @@ class DashboardService:
                 func.coalesce(func.sum(VideoAnalytics.comments), 0).label("total_comments"),
             )
             .join(Video, Video.id == VideoAnalytics.video_id)
-            .filter(Video.channel_id == channel.id)
+            .filter(Video.channel_id.in_(channel_ids))
             .first()
         )
 
-        # Top video by views - single query
         top_video_row = (
             db.query(
                 Video.title,
                 VideoAnalytics.views
             )
             .join(VideoAnalytics, Video.id == VideoAnalytics.video_id)
-            .filter(Video.channel_id == channel.id)
+            .filter(Video.channel_id.in_(channel_ids))
             .order_by(VideoAnalytics.views.desc())
             .first()
         )
@@ -59,16 +78,28 @@ class DashboardService:
                 "views": top_video_row.views
             }
 
+        first = channels[0]
+
+        total_subs = sum(c.subscriber_count for c in channels)
+        total_videos = sum(c.video_count for c in channels)
+        total_views = sum(c.view_count for c in channels)
+
         return {
             "channel": {
-                "title": channel.title,
-                "subscribers":
-                    channel.subscriber_count,
-                "videos":
-                    channel.video_count,
-                "views":
-                    channel.view_count
+                "title": first.title,
+                "subscribers": first.subscriber_count,
+                "videos": first.video_count,
+                "views": first.view_count,
             },
+            "channels": [
+                {
+                    "title": c.title,
+                    "subscribers": c.subscriber_count,
+                    "videos": c.video_count,
+                    "views": c.view_count,
+                }
+                for c in channels
+            ],
 
             "totals": {
                 "views": result.total_views,
@@ -78,7 +109,7 @@ class DashboardService:
 
             "top_video": top_video
         }
-    
+
     @staticmethod
     def get_videos(
         db: Session,
@@ -86,14 +117,10 @@ class DashboardService:
         page: int = 1,
         page_size: int = 20
     ):
-        
-        channel = (
-            db.query(Channel)
-            .filter(Channel.user_id == user_id)
-            .first()
-        )
 
-        if not channel:
+        channel_ids = DashboardService._get_channel_ids(db, user_id)
+
+        if not channel_ids:
             return {
                 "items": [],
                 "page": page,
@@ -101,7 +128,6 @@ class DashboardService:
                 "total": 0
             }
 
-        # Single JOIN query with pagination
         query = (
             db.query(
                 Video.id,
@@ -114,7 +140,7 @@ class DashboardService:
                 func.coalesce(VideoAnalytics.comments, 0).label("comments"),
             )
             .outerjoin(VideoAnalytics, Video.id == VideoAnalytics.video_id)
-            .filter(Video.channel_id == channel.id)
+            .filter(Video.channel_id.in_(channel_ids))
             .order_by(Video.published_at.desc())
         )
 
@@ -147,7 +173,7 @@ class DashboardService:
             "page_size": page_size,
             "total": total
         }
-    
+
     @staticmethod
     def get_growth(
         db: Session,
@@ -156,13 +182,9 @@ class DashboardService:
         page_size: int = 20
     ):
 
-        channel = (
-            db.query(Channel)
-            .filter(Channel.user_id == user_id)
-            .first()
-        )
+        channel_ids = DashboardService._get_channel_ids(db, user_id)
 
-        if not channel:
+        if not channel_ids:
             return {
                 "items": [],
                 "page": page,
@@ -170,18 +192,16 @@ class DashboardService:
                 "total": 0
             }
 
-        # Base query: videos with >= 2 snapshots
         video_ids_query = (
             db.query(Video.id)
             .join(VideoAnalyticsSnapshot, Video.id == VideoAnalyticsSnapshot.video_id)
-            .filter(Video.channel_id == channel.id)
+            .filter(Video.channel_id.in_(channel_ids))
             .group_by(Video.id)
             .having(func.count(VideoAnalyticsSnapshot.id) >= 2)
         )
 
         total = video_ids_query.count()
 
-        # Paginate video IDs
         paginated_video_tuples = (
             video_ids_query
             .offset((page - 1) * page_size)
@@ -193,7 +213,6 @@ class DashboardService:
         result = []
 
         if paginated_video_ids:
-            # Batch fetch videos
             videos = (
                 db.query(Video)
                 .filter(Video.id.in_(paginated_video_ids))
@@ -201,7 +220,6 @@ class DashboardService:
             )
             video_map = {video.id: video for video in videos}
 
-            # Batch fetch latest 2 snapshots per video using a window function
             snapshot_ranked = (
                 db.query(
                     VideoAnalyticsSnapshot.id,
@@ -220,20 +238,17 @@ class DashboardService:
                 .subquery()
             )
 
-            # Get top 2 snapshots per video
             snapshot_rows = (
                 db.query(snapshot_ranked)
                 .filter(snapshot_ranked.c.rank <= 2)
                 .all()
             )
 
-            # Group snapshots by video_id
             from collections import defaultdict
             snapshots_by_video = defaultdict(list)
             for row in snapshot_rows:
                 snapshots_by_video[row.video_id].append(row)
 
-            # Build result preserving paginated order
             for video_id in paginated_video_ids:
                 video = video_map.get(video_id)
                 if not video:
@@ -243,7 +258,6 @@ class DashboardService:
                 if len(snapshots) < 2:
                     continue
 
-                # Snapshots are ordered by fetched_at desc (from window func)
                 latest = snapshots[0]
                 previous = snapshots[1]
 
@@ -272,16 +286,11 @@ class DashboardService:
         user_id: int
     ):
 
-        channel = (
-            db.query(Channel)
-            .filter(Channel.user_id == user_id)
-            .first()
-        )
+        channel_ids = DashboardService._get_channel_ids(db, user_id)
 
-        if not channel:
+        if not channel_ids:
             return []
 
-        # Single JOIN query with ORDER BY and LIMIT
         rows = (
             db.query(
                 Video.title,
@@ -290,7 +299,7 @@ class DashboardService:
                 VideoAnalytics.comments
             )
             .join(VideoAnalytics, Video.id == VideoAnalytics.video_id)
-            .filter(Video.channel_id == channel.id)
+            .filter(Video.channel_id.in_(channel_ids))
             .order_by(VideoAnalytics.views.desc())
             .limit(10)
             .all()

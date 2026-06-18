@@ -16,12 +16,13 @@ from app.schemas.analytics import (
 class AnalyticsTimeService:
 
     @staticmethod
-    def _get_channel_or_none(db: Session, user_id: int) -> Channel | None:
-        return (
-            db.query(Channel)
+    def _get_channel_ids(db: Session, user_id: int) -> list[int]:
+        rows = (
+            db.query(Channel.id)
             .filter(Channel.user_id == user_id)
-            .first()
+            .all()
         )
+        return [r[0] for r in rows]
 
     @staticmethod
     def get_daily_series(
@@ -29,9 +30,9 @@ class AnalyticsTimeService:
         user_id: int,
         days: int = 30,
     ) -> AnalyticsTimeSeriesData:
-        channel = AnalyticsTimeService._get_channel_or_none(db, user_id)
+        channel_ids = AnalyticsTimeService._get_channel_ids(db, user_id)
 
-        if not channel:
+        if not channel_ids:
             return AnalyticsTimeSeriesData(points=[], has_data=False)
 
         cutoff = datetime.now(timezone.utc) - timedelta(days=days)
@@ -47,7 +48,7 @@ class AnalyticsTimeService:
             )
             .join(Video, Video.id == VideoAnalyticsSnapshot.video_id)
             .filter(
-                Video.channel_id == channel.id,
+                Video.channel_id.in_(channel_ids),
                 VideoAnalyticsSnapshot.fetched_at >= cutoff,
             )
             .group_by(date_col)
@@ -76,17 +77,13 @@ class AnalyticsTimeService:
         user_id: int,
         weeks: int = 12,
     ) -> AnalyticsTimeSeriesData:
-        channel = AnalyticsTimeService._get_channel_or_none(db, user_id)
+        channel_ids = AnalyticsTimeService._get_channel_ids(db, user_id)
 
-        if not channel:
+        if not channel_ids:
             return AnalyticsTimeSeriesData(points=[], has_data=False)
 
         cutoff = datetime.now(timezone.utc) - timedelta(weeks=weeks)
 
-        # Use DATE() for week grouping (works on both SQLite and Postgres
-        # when combined with subtracting the weekday offset).
-        # For Postgres we could use DATE_TRUNC('week', ...) but DATE()
-        # with manual offset is cross-dialect compatible.
         date_col = cast(VideoAnalyticsSnapshot.fetched_at, Date).label("date")
 
         rows = (
@@ -98,7 +95,7 @@ class AnalyticsTimeService:
             )
             .join(Video, Video.id == VideoAnalyticsSnapshot.video_id)
             .filter(
-                Video.channel_id == channel.id,
+                Video.channel_id.in_(channel_ids),
                 VideoAnalyticsSnapshot.fetched_at >= cutoff,
             )
             .group_by(date_col)
