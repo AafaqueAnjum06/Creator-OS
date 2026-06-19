@@ -33,21 +33,21 @@ export function EngagementSummary({ totals }: EngagementSummaryProps) {
 
   return (
     <Card>
-      <CardContent className="p-6">
-        <h3 className="mb-4 font-semibold text-foreground">
+      <CardContent className="p-5">
+        <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Engagement Overview
         </h3>
-        <div className="space-y-4">
+        <div className="space-y-3">
           {items.map((item) => {
             const Icon = item.icon;
             return (
               <div
                 key={item.label}
-                className="flex items-center justify-between"
+                className="flex items-center justify-between rounded-lg p-2 transition-colors hover:bg-accent/50"
               >
                 <div className="flex items-center gap-3">
                   <div
-                    className={`flex h-8 w-8 items-center justify-center rounded-lg ${item.bg}`}
+                    className={`flex h-8 w-8 items-center justify-center rounded-lg ${item.bg} ring-1 ring-white/5`}
                   >
                     <Icon className={`h-4 w-4 ${item.color}`} />
                   </div>
@@ -55,7 +55,7 @@ export function EngagementSummary({ totals }: EngagementSummaryProps) {
                     {item.label}
                   </span>
                 </div>
-                <span className="text-sm font-semibold text-foreground">
+                <span className="text-sm font-semibold tabular-nums text-foreground">
                   {item.value.toLocaleString()}
                 </span>
               </div>

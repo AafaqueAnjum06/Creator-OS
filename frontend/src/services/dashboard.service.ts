@@ -28,12 +28,13 @@ export function isOverviewData(
 
 export async function getVideos(
   page = 1,
-  pageSize = 20
+  pageSize = 20,
+  search?: string
 ): Promise<PaginatedData<VideoItem>> {
   const { data } = await api.get<
     SuccessResponse<PaginatedData<VideoItem>>
   >("/dashboard/videos", {
-    params: { page, page_size: pageSize },
+    params: { page, page_size: pageSize, ...(search ? { search } : {}) },
   });
   return data.data;
 }

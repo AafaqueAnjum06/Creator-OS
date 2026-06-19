@@ -49,6 +49,7 @@ def get_overview(
 def get_videos(
     page: int = 1,
     page_size: int = 20,
+    search: str | None = None,
     current_user: User = Depends(
         get_current_user
     ),
@@ -59,7 +60,8 @@ def get_videos(
         db=db,
         user_id=current_user.id,
         page=page,
-        page_size=page_size
+        page_size=page_size,
+        search=search
     )
 
     return {

@@ -21,6 +21,8 @@ export interface TotalsData {
 export interface TopVideoSummary {
   title: string;
   views: number;
+  likes: number;
+  comments: number;
 }
 
 export interface OverviewData {

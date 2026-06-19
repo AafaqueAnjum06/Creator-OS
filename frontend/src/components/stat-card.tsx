@@ -21,36 +21,38 @@ export function StatCard({
   className = "",
 }: StatCardProps) {
   return (
-    <Card className={`transition-all hover:shadow-lg hover:shadow-primary/5 ${className}`}>
-      <CardContent className="p-6">
+    <Card className={className}>
+      <CardContent className="p-5">
         <div className="flex items-center justify-between">
-          <p className="text-sm font-medium text-muted-foreground">
+          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
             {label}
           </p>
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
             <Icon className="h-4 w-4 text-primary" />
           </div>
         </div>
-        <div className="mt-3">
+        <div className="mt-2">
           <AnimatedCounter
             value={value}
             formatter={formatter}
-            className="text-3xl font-bold text-foreground"
+            className="text-2xl font-bold tracking-tight text-foreground"
           />
         </div>
         {trend !== undefined && (
-          <div className="mt-2 flex items-center gap-1">
-            {trend >= 0 ? (
-              <TrendingUp className="h-3.5 w-3.5 text-green-400" />
-            ) : (
-              <TrendingDown className="h-3.5 w-3.5 text-red-400" />
-            )}
-            <span
-              className={`text-xs font-medium ${trend >= 0 ? "text-green-400" : "text-red-400"}`}
-            >
+          <div className="mt-2 flex items-center gap-1.5">
+            <div className={`flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-medium ${
+              trend >= 0
+                ? "bg-emerald-500/10 text-emerald-400"
+                : "bg-red-500/10 text-red-400"
+            }`}>
+              {trend >= 0 ? (
+                <TrendingUp className="h-3 w-3" />
+              ) : (
+                <TrendingDown className="h-3 w-3" />
+              )}
               {trend >= 0 ? "+" : ""}
               {trend.toFixed(1)}%
-            </span>
+            </div>
             <span className="text-xs text-muted-foreground">
               vs last period
             </span>

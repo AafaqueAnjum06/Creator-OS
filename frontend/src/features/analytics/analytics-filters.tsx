@@ -49,13 +49,13 @@ export function AnalyticsFilters({
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       {/* Granularity toggle */}
-      <div className="flex rounded-lg border border-border bg-card p-1">
+      <div className="inline-flex rounded-lg border border-white/5 bg-card p-0.5">
         <button
           onClick={() => onGranularityChange("daily")}
           className={cn(
-            "rounded-md px-4 py-1.5 text-sm font-medium transition-colors",
+            "rounded-md px-4 py-1.5 text-sm font-medium transition-all duration-200",
             granularity === "daily"
-              ? "bg-primary text-primary-foreground"
+              ? "bg-primary text-primary-foreground shadow-sm"
               : "text-muted-foreground hover:text-foreground"
           )}
         >
@@ -64,9 +64,9 @@ export function AnalyticsFilters({
         <button
           onClick={() => onGranularityChange("weekly")}
           className={cn(
-            "rounded-md px-4 py-1.5 text-sm font-medium transition-colors",
+            "rounded-md px-4 py-1.5 text-sm font-medium transition-all duration-200",
             granularity === "weekly"
-              ? "bg-primary text-primary-foreground"
+              ? "bg-primary text-primary-foreground shadow-sm"
               : "text-muted-foreground hover:text-foreground"
           )}
         >
@@ -75,7 +75,7 @@ export function AnalyticsFilters({
       </div>
 
       {/* Date range selector */}
-      <div className="flex gap-2">
+      <div className="flex gap-1.5">
         {granularity === "daily"
           ? dailyRanges.map((range) => (
               <Button

@@ -134,7 +134,7 @@ function TopVideosContent() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {data.map((video: TopVideoItem, index: number) => (
             <TopVideoCard
-              key={index}
+              key={video.title}
               video={video}
               rank={index + 1}
             />

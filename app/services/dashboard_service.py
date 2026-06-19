@@ -63,7 +63,9 @@ class DashboardService:
         top_video_row = (
             db.query(
                 Video.title,
-                VideoAnalytics.views
+                VideoAnalytics.views,
+                VideoAnalytics.likes,
+                VideoAnalytics.comments
             )
             .join(VideoAnalytics, Video.id == VideoAnalytics.video_id)
             .filter(Video.channel_id.in_(channel_ids))
@@ -75,7 +77,9 @@ class DashboardService:
         if top_video_row:
             top_video = {
                 "title": top_video_row.title,
-                "views": top_video_row.views
+                "views": top_video_row.views,
+                "likes": top_video_row.likes,
+                "comments": top_video_row.comments
             }
 
         first = channels[0]
@@ -115,7 +119,8 @@ class DashboardService:
         db: Session,
         user_id: int,
         page: int = 1,
-        page_size: int = 20
+        page_size: int = 20,
+        search: str | None = None
     ):
 
         channel_ids = DashboardService._get_channel_ids(db, user_id)
@@ -143,6 +148,9 @@ class DashboardService:
             .filter(Video.channel_id.in_(channel_ids))
             .order_by(Video.published_at.desc())
         )
+
+        if search:
+            query = query.filter(Video.title.ilike(f"%{search}%"))
 
         total = query.count()
 

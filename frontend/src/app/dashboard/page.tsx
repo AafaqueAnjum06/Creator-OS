@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { getOverview, isOverviewData } from "@/services/dashboard.service";
+import { connectChannel } from "@/services/youtube.service";
 import { getApiError } from "@/lib/api";
 import { PageHeader } from "@/components/page-header";
 import { OverviewCards } from "@/features/dashboard/overview-cards";
@@ -11,11 +12,8 @@ import { EngagementSummary } from "@/features/dashboard/engagement-summary";
 import { SkeletonCard } from "@/components/skeleton-card";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorBoundary } from "@/components/error-boundary";
+import { toast } from "sonner";
 import { Video, AlertCircle } from "lucide-react";
-
-const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL ||
-  "http://localhost:8000/api/v1";
 
 function DashboardContent() {
   const {
@@ -66,8 +64,18 @@ function DashboardContent() {
         description="Connect your YouTube channel to start tracking your analytics. Click the button below to authorize access."
         action={{
           label: "Connect Channel",
-          onClick: () => {
-            window.location.href = `${API_BASE}/auth/login`;
+          onClick: async () => {
+            try {
+              const result = await connectChannel();
+              toast.success("Channel connected", {
+                description: `Connected to ${result.title}`,
+              });
+              refetch();
+            } catch (err) {
+              toast.error("Failed to connect channel", {
+                description: getApiError(err),
+              });
+            }
           },
         }}
       />

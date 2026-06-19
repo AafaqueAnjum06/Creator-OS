@@ -2,6 +2,14 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+  DialogTrigger,
+  DialogClose,
+} from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/use-auth";
 import {
   getOverview,
@@ -174,10 +182,33 @@ function SettingsContent() {
               </div>
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">
-              No channel connected. Sign in with Google to connect your
-              YouTube channel.
-            </p>
+            <div className="space-y-3">
+              <p className="text-sm text-muted-foreground">
+                No channel connected. Connect your YouTube channel to start tracking analytics.
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={async () => {
+                  try {
+                    const { connectChannel } = await import(
+                      "@/services/youtube.service"
+                    );
+                    const result = await connectChannel();
+                    toast.success("Channel connected", {
+                      description: `Connected to ${result.title}`,
+                    });
+                  } catch (err) {
+                    toast.error("Failed to connect channel", {
+                      description: getApiError(err),
+                    });
+                  }
+                }}
+              >
+                <Video className="mr-2 h-4 w-4" />
+                Connect Channel
+              </Button>
+            </div>
           )}
         </CardContent>
       </Card>
@@ -279,16 +310,47 @@ function SettingsContent() {
       {/* Sign Out */}
       <Card>
         <CardContent className="p-6">
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={() => {
-              window.location.href = `${API_BASE}/auth/logout`;
-            }}
-          >
-            <LogOut className="mr-2 h-4 w-4" />
-            Sign Out
-          </Button>
+          <Dialog>
+            <DialogTrigger
+              render={
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="border-red-500/20 bg-red-500/10 text-red-400 transition-all duration-200 hover:bg-red-500/20 hover:text-red-300"
+                />
+              }
+            >
+              <LogOut className="mr-2 h-4 w-4" />
+              Sign Out
+            </DialogTrigger>
+            <DialogContent>
+              <DialogTitle className="flex items-center gap-2">
+                <LogOut className="h-4 w-4 text-red-400" />
+                Sign Out
+              </DialogTitle>
+              <DialogDescription>
+                Are you sure you want to sign out? You will need to log in again to access your dashboard.
+              </DialogDescription>
+              <div className="flex justify-end gap-3">
+                <DialogClose
+                  render={<Button variant="outline" size="sm" />}
+                >
+                  Cancel
+                </DialogClose>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="border-red-500/20 bg-red-500/10 text-red-400 transition-all duration-200 hover:bg-red-500/20 hover:text-red-300"
+                  onClick={() => {
+                    window.location.href = `${API_BASE}/auth/logout`;
+                  }}
+                >
+                  <LogOut className="mr-2 h-4 w-4" />
+                  Sign Out
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
         </CardContent>
       </Card>
     </div>

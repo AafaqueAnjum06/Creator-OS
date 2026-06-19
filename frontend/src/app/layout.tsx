@@ -14,9 +14,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Creator Analytics",
+  title: "Creator Analytics Assistant — Understand Your YouTube Growth",
   description:
-    "Professional analytics for YouTube creators",
+    "Track performance, discover what works, and understand your channel growth with a powerful analytics dashboard built for creators. Secure Google OAuth.",
 };
 
 export default function RootLayout({

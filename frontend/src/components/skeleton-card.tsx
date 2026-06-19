@@ -11,7 +11,7 @@ export function SkeletonCard({
 }: SkeletonCardProps) {
   return (
     <div
-      className={`rounded-xl border border-border bg-card p-6 ${className}`}
+      className={`rounded-xl border border-white/5 bg-card p-6 ${className}`}
     >
       <Skeleton className="mb-4 h-4 w-24" />
       <Skeleton className="mb-2 h-8 w-32" />

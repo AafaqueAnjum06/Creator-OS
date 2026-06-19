@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { getMe } from "@/services/auth.service";
 import { Loader2 } from "lucide-react";
+import { toast } from "sonner";
 
 export default function CallbackPage() {
   useEffect(() => {
@@ -11,7 +12,12 @@ export default function CallbackPage() {
         await getMe();
         window.location.href = "/dashboard";
       } catch {
-        window.location.href = "/";
+        toast.error("Sign-in failed", {
+          description: "Unable to complete authentication. Please try again.",
+        });
+        setTimeout(() => {
+          window.location.href = "/";
+        }, 2000);
       }
     }
     verify();

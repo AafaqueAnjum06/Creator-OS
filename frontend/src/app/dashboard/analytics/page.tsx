@@ -8,7 +8,7 @@ import {
 } from "@/services/dashboard.service";
 import { getApiError } from "@/lib/api";
 import { PageHeader } from "@/components/page-header";
-import { TimeSeriesChart } from "@/features/analytics/time-series-chart";
+import { TimeSeriesChart, type MetricKey } from "@/features/analytics/time-series-chart";
 import {
   AnalyticsFilters,
   type Granularity,
@@ -16,12 +16,17 @@ import {
 import { SkeletonCard } from "@/components/skeleton-card";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorBoundary } from "@/components/error-boundary";
-import { BarChart3, AlertCircle, RefreshCw } from "lucide-react";
+import { BarChart3, AlertCircle } from "lucide-react";
 
 function AnalyticsContent() {
   const [granularity, setGranularity] = useState<Granularity>("daily");
   const [days, setDays] = useState(30);
   const [weeks, setWeeks] = useState(12);
+  const [selectedMetrics, setSelectedMetrics] = useState<MetricKey[]>([
+    "views",
+    "likes",
+    "comments",
+  ]);
 
   const {
     data: dailyData,
@@ -33,6 +38,7 @@ function AnalyticsContent() {
     queryKey: ["analytics", "daily", days],
     queryFn: () => getDailyAnalytics(days),
     staleTime: 60 * 1000,
+    enabled: granularity === "daily",
   });
 
   const {
@@ -45,6 +51,7 @@ function AnalyticsContent() {
     queryKey: ["analytics", "weekly", weeks],
     queryFn: () => getWeeklyAnalytics(weeks),
     staleTime: 60 * 1000,
+    enabled: granularity === "weekly",
   });
 
   const isLoading = granularity === "daily" ? dailyLoading : weeklyLoading;
@@ -69,7 +76,9 @@ function AnalyticsContent() {
         onWeeksChange={setWeeks}
       />
 
-      {isLoading && <SkeletonCard lines={6} className="min-h-[400px]" />}
+      {isLoading && (
+        <SkeletonCard lines={6} className="min-h-[450px]" />
+      )}
 
       {isError && (
         <EmptyState
@@ -90,6 +99,8 @@ function AnalyticsContent() {
                   ? `Daily Performance (Last ${days} days)`
                   : `Weekly Performance (Last ${weeks} weeks)`
               }
+              selectedMetrics={selectedMetrics}
+              onMetricsChange={setSelectedMetrics}
             />
           ) : (
             <EmptyState

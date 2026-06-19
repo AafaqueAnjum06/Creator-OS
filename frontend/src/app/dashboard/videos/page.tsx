@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getVideos } from "@/services/dashboard.service";
 import { getApiError } from "@/lib/api";
@@ -56,7 +56,16 @@ function VideoThumbnail({ videoId }: { videoId: string }) {
 function VideosContent() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const pageSize = 20;
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [search]);
 
   const {
     data,
@@ -65,19 +74,10 @@ function VideosContent() {
     error,
     refetch,
   } = useQuery({
-    queryKey: ["videos", page],
-    queryFn: () => getVideos(page, pageSize),
+    queryKey: ["videos", page, debouncedSearch],
+    queryFn: () => getVideos(page, pageSize, debouncedSearch || undefined),
     staleTime: 30 * 1000,
   });
-
-  const filteredVideos = useMemo(() => {
-    if (!data) return [];
-    if (!search.trim()) return data.items;
-    const q = search.toLowerCase();
-    return data.items.filter((v: VideoItem) =>
-      v.title.toLowerCase().includes(q)
-    );
-  }, [data, search]);
 
   const totalPages = data ? Math.ceil(data.total / pageSize) : 0;
 
@@ -110,7 +110,7 @@ function VideosContent() {
         />
       )}
 
-      {!isLoading && !isError && data && data.items.length === 0 && (
+      {!isLoading && !isError && data && data.items.length === 0 && !search && (
         <EmptyState
           icon={Video}
           title="No videos found"
@@ -118,7 +118,15 @@ function VideosContent() {
         />
       )}
 
-      {!isLoading && !isError && filteredVideos.length > 0 && (
+      {!isLoading && !isError && data && data.items.length === 0 && search && (
+        <div className="flex min-h-[200px] items-center justify-center rounded-xl border border-border bg-card">
+          <p className="text-sm text-muted-foreground">
+            No videos match &quot;{search}&quot;
+          </p>
+        </div>
+      )}
+
+      {!isLoading && !isError && data && data.items.length > 0 && (
         <>
           <div className="rounded-xl border border-border bg-card">
             <Table>
@@ -137,7 +145,7 @@ function VideosContent() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredVideos.map((video: VideoItem) => (
+                {data.items.map((video: VideoItem) => (
                   <TableRow key={video.id}>
                     <TableCell>
                       <VideoThumbnail
@@ -201,13 +209,7 @@ function VideosContent() {
         </>
       )}
 
-      {!isLoading && !isError && search && filteredVideos.length === 0 && data && data.items.length > 0 && (
-        <div className="flex min-h-[200px] items-center justify-center rounded-xl border border-border bg-card">
-          <p className="text-sm text-muted-foreground">
-            No videos match &quot;{search}&quot;
-          </p>
-        </div>
-      )}
+      
     </div>
   );
 }
