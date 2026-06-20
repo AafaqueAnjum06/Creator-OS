@@ -17,6 +17,7 @@ from app.api.dependencies import get_db
 from app.api.v1.auth import router as auth_router
 from app.api.v1.youtube import router as youtube_router
 from app.api.v1.dashboard import router as dashboard_router
+from app.api.v1.creator_brain import router as creator_brain_router
 
 RATE_LIMIT_REQUESTS = 100
 RATE_LIMIT_WINDOW = 120
@@ -172,6 +173,11 @@ app.include_router(
 
 app.include_router(
     dashboard_router,
+    prefix="/api/v1"
+)
+
+app.include_router(
+    creator_brain_router,
     prefix="/api/v1"
 )
 

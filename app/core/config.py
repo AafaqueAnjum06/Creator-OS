@@ -18,6 +18,25 @@ class Settings(BaseSettings):
 
     SECURE_COOKIES: bool = False
 
+    OPENAI_API_KEY: str | None = None
+
+    LLM_PROVIDER: str = "opencode"
+    OPENCODE_API_KEY: str | None = None
+    OPENCODE_BASE_URL: str | None = None
+    OPENCODE_MODEL: str = "deepseek-v4-flash"
+
+    GEMINI_API_KEY: str | None = None
+    GEMINI_BASE_URL: str = "https://generativelanguage.googleapis.com/v1beta/openai/"
+    GEMINI_MODEL: str = "gemini-2.0-flash"
+
+    NVIDIA_API_KEY: str | None = None
+    NVIDIA_BASE_URL: str | None = None
+    NVIDIA_MODEL: str = "deepseek-v4-pro"
+
+    GROK_API_KEY: str | None = None
+    GROK_BASE_URL: str | None = None
+    GROK_MODEL: str | None = None
+
     model_config = SettingsConfigDict(
         env_file=".env",
         extra="ignore"

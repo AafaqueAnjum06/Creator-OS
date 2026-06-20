@@ -56,7 +56,26 @@ class User(Base):
     )
 
     channels = relationship(
-    "Channel",
-    back_populates="user",
-    cascade="all, delete-orphan"
+        "Channel",
+        back_populates="user",
+        cascade="all, delete-orphan"
+    )
+
+    creator_features = relationship(
+        "CreatorFeatures",
+        back_populates="user",
+        uselist=False,
+        cascade="all, delete-orphan"
+    )
+
+    ai_insights = relationship(
+        "AIInsight",
+        back_populates="user",
+        cascade="all, delete-orphan"
+    )
+
+    recommendations = relationship(
+        "Recommendation",
+        back_populates="user",
+        cascade="all, delete-orphan"
     )

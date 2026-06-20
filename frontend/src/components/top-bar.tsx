@@ -5,6 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Menu, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { syncVideos, syncAnalytics } from "@/services/youtube.service";
 import { toast } from "sonner";
 import { getApiError } from "@/lib/api";
@@ -17,6 +18,7 @@ interface TopBarProps {
 
 export function TopBar({ onMenuClick }: TopBarProps) {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const [syncing, setSyncing] = useState(false);
   const [lastSync, setLastSync] = useState<string | null>(null);
 
@@ -35,6 +37,11 @@ export function TopBar({ onMenuClick }: TopBarProps) {
       const now = new Date().toISOString();
       localStorage.setItem(LAST_SYNC_KEY, now);
       setLastSync(now);
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["analytics"] });
+      queryClient.invalidateQueries({ queryKey: ["growth"] });
+      queryClient.invalidateQueries({ queryKey: ["videos"] });
+      queryClient.invalidateQueries({ queryKey: ["top-videos"] });
       toast.success("Sync complete", {
         description: "Videos and analytics updated",
       });

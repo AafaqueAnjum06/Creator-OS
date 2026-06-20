@@ -152,7 +152,7 @@ class YouTubeService:
         video_ids: list[str]
     ):
         """
-        Fetch statistics for a batch of video IDs (max 50).
+        Fetch statistics and content details for a batch of video IDs (max 50).
         Use get_all_video_statistics for batching > 50 IDs.
         """
 
@@ -163,7 +163,7 @@ class YouTubeService:
         response = (
             youtube.videos()
             .list(
-                part="statistics",
+                part="statistics,contentDetails",
                 id=",".join(video_ids)
             )
             .execute()

@@ -29,6 +29,10 @@ from app.services.sync_service import (
     SyncService
 )
 
+from app.tasks.creator_analysis_task import (
+    CreatorAnalysisTask
+)
+
 
 class FullSyncService:
 
@@ -117,6 +121,16 @@ class FullSyncService:
             )
 
             db.commit()
+
+            try:
+                CreatorAnalysisTask.run_for_user(
+                    db, user_id
+                )
+            except Exception as analysis_error:
+                logger.warning(
+                    "Creator analysis failed after sync for user_id=%d: %s",
+                    user_id, str(analysis_error)
+                )
 
             logger.info(
                 "Sync success for user_id=%d, channels=%s, "

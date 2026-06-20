@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Dialog,
   DialogContent,
@@ -43,6 +43,7 @@ const API_BASE =
 
 function SettingsContent() {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const [syncingVideos, setSyncingVideos] = useState(false);
   const [syncingAnalytics, setSyncingAnalytics] = useState(false);
 
@@ -66,6 +67,8 @@ function SettingsContent() {
     setSyncingVideos(true);
     try {
       const result = await syncVideos();
+      queryClient.invalidateQueries({ queryKey: ["videos"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
       toast.success("Videos synced", {
         description: `${result.videos_created} videos processed`,
       });
@@ -82,6 +85,10 @@ function SettingsContent() {
     setSyncingAnalytics(true);
     try {
       const result = await syncAnalytics();
+      queryClient.invalidateQueries({ queryKey: ["analytics"] });
+      queryClient.invalidateQueries({ queryKey: ["growth"] });
+      queryClient.invalidateQueries({ queryKey: ["top-videos"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
       toast.success("Analytics synced", {
         description: `${result.videos_synced} videos updated`,
       });

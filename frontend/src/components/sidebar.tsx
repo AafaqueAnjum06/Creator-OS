@@ -10,6 +10,7 @@ import {
   TrendingUp,
   Trophy,
   Settings,
+  Brain,
   X,
 } from "lucide-react";
 import { useCallback } from "react";
@@ -20,6 +21,7 @@ const navItems = [
   { href: "/dashboard/videos", label: "Videos", icon: Video },
   { href: "/dashboard/growth", label: "Growth", icon: TrendingUp },
   { href: "/dashboard/top-videos", label: "Top Videos", icon: Trophy },
+  { href: "/dashboard/creator-brain", label: "Creator Brain", icon: Brain },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
 ];
 

@@ -200,12 +200,13 @@ class DashboardService:
                 "total": 0
             }
 
+        # Include videos with >= 1 snapshot — growth from 0 for first snapshot
         video_ids_query = (
             db.query(Video.id)
             .join(VideoAnalyticsSnapshot, Video.id == VideoAnalyticsSnapshot.video_id)
             .filter(Video.channel_id.in_(channel_ids))
             .group_by(Video.id)
-            .having(func.count(VideoAnalyticsSnapshot.id) >= 2)
+            .having(func.count(VideoAnalyticsSnapshot.id) >= 1)
         )
 
         total = video_ids_query.count()
@@ -228,6 +229,7 @@ class DashboardService:
             )
             video_map = {video.id: video for video in videos}
 
+            # Get latest 2 snapshots per video
             snapshot_ranked = (
                 db.query(
                     VideoAnalyticsSnapshot.id,
@@ -235,6 +237,7 @@ class DashboardService:
                     VideoAnalyticsSnapshot.views,
                     VideoAnalyticsSnapshot.likes,
                     VideoAnalyticsSnapshot.comments,
+                    VideoAnalyticsSnapshot.fetched_at,
                     func.row_number()
                         .over(
                             partition_by=VideoAnalyticsSnapshot.video_id,
@@ -263,21 +266,27 @@ class DashboardService:
                     continue
 
                 snapshots = snapshots_by_video.get(video_id, [])
-                if len(snapshots) < 2:
+                if not snapshots:
                     continue
 
                 latest = snapshots[0]
-                previous = snapshots[1]
+                if len(snapshots) >= 2:
+                    previous = snapshots[1]
+                    view_growth = latest.views - previous.views
+                    like_growth = latest.likes - previous.likes
+                    comment_growth = latest.comments - previous.comments
+                else:
+                    # First snapshot — growth from zero (baseline)
+                    view_growth = latest.views
+                    like_growth = latest.likes
+                    comment_growth = latest.comments
 
                 result.append(
                     {
                         "title": video.title,
-                        "view_growth":
-                            latest.views - previous.views,
-                        "like_growth":
-                            latest.likes - previous.likes,
-                        "comment_growth":
-                            latest.comments - previous.comments
+                        "view_growth": view_growth,
+                        "like_growth": like_growth,
+                        "comment_growth": comment_growth,
                     }
                 )
 

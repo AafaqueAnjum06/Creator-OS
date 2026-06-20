@@ -112,3 +112,67 @@ export interface HealthData {
   status: string;
   database: string;
 }
+
+export interface CreatorFeaturesData {
+  niche: string | null;
+  avg_views: number;
+  median_views: number;
+  avg_ctr: number;
+  avg_retention: number;
+  avg_video_duration: number;
+  best_topics: string[];
+  worst_topics: string[];
+  best_upload_days: string[];
+  best_upload_time: string | null;
+  content_style: string | null;
+  growth_pattern: string | null;
+  audience_behavior: Record<string, unknown>;
+  updated_at: string | null;
+}
+
+export interface CreatorProfileData {
+  niche: string | null;
+  creator_type: string | null;
+  best_content: string[];
+  worst_content: string[];
+  best_duration: string;
+  best_upload_day: string | null;
+  growth_pattern: string | null;
+  audience_behavior: Record<string, unknown>;
+  avg_views: number;
+  median_views: number;
+  avg_ctr: number;
+}
+
+export interface AIInsightData {
+  id: number;
+  type: string;
+  title: string;
+  description: string;
+  priority: string;
+  confidence: number;
+  source: string;
+  metadata_json: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface RecommendationData {
+  id: number;
+  recommendation_type: string;
+  content: string;
+  confidence: number;
+  created_at: string;
+}
+
+export interface BrainProfileResponse {
+  profile: CreatorProfileData | null;
+  features: CreatorFeaturesData | null;
+}
+
+export interface BrainInsightsResponse {
+  insights: AIInsightData[];
+}
+
+export interface BrainRecommendationsResponse {
+  recommendations: RecommendationData[];
+}

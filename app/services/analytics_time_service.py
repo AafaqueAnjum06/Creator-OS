@@ -4,6 +4,7 @@ from sqlalchemy import func, cast, Date
 from sqlalchemy.orm import Session
 
 from app.models.video import Video
+from app.models.video_analytics import VideoAnalytics
 from app.models.video_analytics_snapshot import VideoAnalyticsSnapshot
 from app.models.channel import Channel
 
@@ -25,6 +26,25 @@ class AnalyticsTimeService:
         return [r[0] for r in rows]
 
     @staticmethod
+    def _get_current_total(
+        db: Session,
+        channel_ids: list[int],
+    ) -> dict[str, int] | None:
+        row = (
+            db.query(
+                func.coalesce(func.sum(VideoAnalytics.views), 0).label("views"),
+                func.coalesce(func.sum(VideoAnalytics.likes), 0).label("likes"),
+                func.coalesce(func.sum(VideoAnalytics.comments), 0).label("comments"),
+            )
+            .join(Video, Video.id == VideoAnalytics.video_id)
+            .filter(Video.channel_id.in_(channel_ids))
+            .first()
+        )
+        if row and (row.views > 0 or row.likes > 0 or row.comments > 0):
+            return {"views": int(row.views), "likes": int(row.likes), "comments": int(row.comments)}
+        return None
+
+    @staticmethod
     def get_daily_series(
         db: Session,
         user_id: int,
@@ -35,7 +55,7 @@ class AnalyticsTimeService:
         if not channel_ids:
             return AnalyticsTimeSeriesData(points=[], has_data=False)
 
-        cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+        cutoff = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=days)
 
         date_col = cast(VideoAnalyticsSnapshot.fetched_at, Date).label("date")
 
@@ -66,9 +86,23 @@ class AnalyticsTimeService:
             for row in rows
         ]
 
+        # Fallback: if snapshots have insufficient data, try current VideoAnalytics
+        if len(points) < 2:
+            current = AnalyticsTimeService._get_current_total(db, channel_ids)
+            if current:
+                today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+                points = [
+                    TimeSeriesPoint(
+                        date=today_str,
+                        views=current["views"],
+                        likes=current["likes"],
+                        comments=current["comments"],
+                    )
+                ]
+
         return AnalyticsTimeSeriesData(
             points=points,
-            has_data=len(points) >= 2,
+            has_data=len(points) >= 1,
         )
 
     @staticmethod
@@ -82,7 +116,7 @@ class AnalyticsTimeService:
         if not channel_ids:
             return AnalyticsTimeSeriesData(points=[], has_data=False)
 
-        cutoff = datetime.now(timezone.utc) - timedelta(weeks=weeks)
+        cutoff = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(weeks=weeks)
 
         date_col = cast(VideoAnalyticsSnapshot.fetched_at, Date).label("date")
 
@@ -134,7 +168,21 @@ class AnalyticsTimeService:
             for date_str, data in sorted(weekly_buckets.items())
         ]
 
+        # Fallback: if snapshots have insufficient data, try current VideoAnalytics
+        if len(points) < 2:
+            current = AnalyticsTimeService._get_current_total(db, channel_ids)
+            if current:
+                today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+                points = [
+                    TimeSeriesPoint(
+                        date=today_str,
+                        views=current["views"],
+                        likes=current["likes"],
+                        comments=current["comments"],
+                    )
+                ]
+
         return AnalyticsTimeSeriesData(
             points=points,
-            has_data=len(points) >= 2,
+            has_data=len(points) >= 1,
         )

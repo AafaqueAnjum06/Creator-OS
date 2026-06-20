@@ -2,6 +2,7 @@ from datetime import datetime
 
 from sqlalchemy import DateTime
 from sqlalchemy import ForeignKey
+from sqlalchemy import Integer
 from sqlalchemy import String
 from sqlalchemy import Boolean
 from sqlalchemy.orm import Mapped
@@ -29,6 +30,11 @@ class Video(Base):
 
     description: Mapped[str | None] = mapped_column(
         String,
+        nullable=True
+    )
+
+    duration: Mapped[int | None] = mapped_column(
+        Integer,
         nullable=True
     )
 

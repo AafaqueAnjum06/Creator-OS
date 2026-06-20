@@ -1,3 +1,5 @@
+import re
+
 from sqlalchemy.orm import Session
 
 from app.repositories.user_repository import UserRepository
@@ -11,6 +13,19 @@ from app.models.video_analytics import VideoAnalytics
 from app.models.video_analytics_snapshot import VideoAnalyticsSnapshot
 
 from app.core.logger import logger
+
+
+def _parse_iso_duration(iso_duration: str) -> int | None:
+    match = re.match(
+        r'PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?',
+        iso_duration
+    )
+    if not match:
+        return None
+    hours = int(match.group(1) or 0)
+    minutes = int(match.group(2) or 0)
+    seconds = int(match.group(3) or 0)
+    return hours * 3600 + minutes * 60 + seconds
 
 
 class SyncService:
@@ -55,6 +70,11 @@ class SyncService:
                 "likes": int(stats.get("likeCount", 0)),
                 "comments": int(stats.get("commentCount", 0)),
             }
+            if video.duration is None:
+                content_details = item.get("contentDetails", {})
+                iso_duration = content_details.get("duration")
+                if iso_duration:
+                    video.duration = _parse_iso_duration(iso_duration)
 
         if not video_id_to_stats:
             return 0
@@ -110,9 +130,6 @@ class SyncService:
         }
 
         for video_id, stats in video_id_to_stats.items():
-            prev = latest_snapshots.get(video_id)
-            if prev and prev.views == stats["views"] and prev.likes == stats["likes"] and prev.comments == stats["comments"]:
-                continue
             snapshot = VideoAnalyticsSnapshot(
                 video_id=video_id,
                 views=stats["views"],
