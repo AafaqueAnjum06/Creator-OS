@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlalchemy import BigInteger
 from sqlalchemy import DateTime
@@ -32,12 +32,14 @@ class VideoAnalyticsSnapshot(Base):
 
     fetched_at: Mapped[datetime] = mapped_column(
         DateTime,
-        default=datetime.utcnow
+        default=lambda: datetime.now(timezone.utc).replace(tzinfo=None),
+        index=True
     )
 
     video_id: Mapped[int] = mapped_column(
         ForeignKey("videos.id"),
-        nullable=False
+        nullable=False,
+        index=True
     )
 
     video = relationship(

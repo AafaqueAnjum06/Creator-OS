@@ -30,7 +30,8 @@ class VideoAnalytics(Base):
     video_id: Mapped[int] = mapped_column(
         ForeignKey("videos.id"),
         unique=True,
-        nullable=False
+        nullable=False,
+        index=True
     )
 
     video = relationship(

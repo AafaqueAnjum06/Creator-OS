@@ -1,3 +1,4 @@
+import secrets
 from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
@@ -8,6 +9,9 @@ from jwt.exceptions import InvalidTokenError
 from app.core.config import settings
 
 
+from app.core.logger import logger
+
+
 def create_access_token(data: dict) -> str:
     to_encode = data.copy()
 
@@ -15,7 +19,11 @@ def create_access_token(data: dict) -> str:
         minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
     )
 
-    to_encode.update({"exp": expire})
+    to_encode.update({
+        "exp": expire,
+        "jti": secrets.token_urlsafe(16),
+        "iat": datetime.now(timezone.utc),
+    })
 
     return jwt.encode(
         to_encode,
@@ -24,8 +32,6 @@ def create_access_token(data: dict) -> str:
     )
 
 def verify_token(token: str) -> dict:
-    print("JWT SECRET:", settings.JWT_SECRET_KEY)
-    print("TOKEN:", token[:30])
 
     try:
         payload = jwt.decode(
@@ -34,10 +40,8 @@ def verify_token(token: str) -> dict:
             algorithms=[settings.JWT_ALGORITHM]
         )
 
-        print("PAYLOAD:", payload)
-
         return payload
 
     except Exception as e:
-        print("VERIFY ERROR:", e)
+        logger.error("JWT verification failed: %s", str(e))
         raise

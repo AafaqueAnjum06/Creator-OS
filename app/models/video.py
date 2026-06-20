@@ -2,6 +2,7 @@ from datetime import datetime
 
 from sqlalchemy import DateTime
 from sqlalchemy import ForeignKey
+from sqlalchemy import Integer
 from sqlalchemy import String
 from sqlalchemy import Boolean
 from sqlalchemy.orm import Mapped
@@ -32,9 +33,15 @@ class Video(Base):
         nullable=True
     )
 
+    duration: Mapped[int | None] = mapped_column(
+        Integer,
+        nullable=True
+    )
+
     published_at: Mapped[datetime] = mapped_column(
         DateTime,
-        nullable=False
+        nullable=False,
+        index=True
     )
 
     thumbnail_url: Mapped[str | None] = mapped_column(
@@ -49,7 +56,8 @@ class Video(Base):
 
     channel_id: Mapped[int] = mapped_column(
         ForeignKey("channels.id"),
-        nullable=False
+        nullable=False,
+        index=True
     )
 
     channel = relationship(

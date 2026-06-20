@@ -1,7 +1,12 @@
+from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 
+from app.core.logger import logger
 from app.repositories.user_repository import (
     UserRepository
+)
+from app.repositories.channel_repository import (
+    ChannelRepository
 )
 
 from app.services.google_token_service import (
@@ -24,6 +29,10 @@ from app.services.sync_service import (
     SyncService
 )
 
+from app.tasks.creator_analysis_task import (
+    CreatorAnalysisTask
+)
+
 
 class FullSyncService:
 
@@ -32,79 +41,115 @@ class FullSyncService:
         db: Session,
         user_id: int
     ):
+        logger.info("Sync start for user_id=%d", user_id)
 
-        refresh_token = (
-            UserRepository.get_refresh_token(
-                db,
-                user_id
-            )
-        )
-
-        if not refresh_token:
-            raise Exception(
-                "No refresh token found"
+        try:
+            refresh_token = (
+                UserRepository.get_refresh_token(
+                    db,
+                    user_id
+                )
             )
 
-        access_token = (
-            GoogleTokenService.refresh_access_token(
-                refresh_token
-            )
-        )
+            if not refresh_token:
+                raise Exception(
+                    "No refresh token found"
+                )
 
-        channel_response = (
-            YouTubeService.get_my_channel(
-                access_token
-            )
-        )
-
-        if not channel_response["items"]:
-            raise Exception(
-                "No YouTube channel found"
+            access_token = (
+                GoogleTokenService.refresh_access_token(
+                    refresh_token
+                )
             )
 
-        channel_data = (
-            channel_response["items"][0]
-        )
-
-        channel = (
-            ChannelService.get_or_create_channel(
-                db=db,
-                user_id=user_id,
-                channel_data=channel_data
+            channel_response = (
+                YouTubeService.get_my_channel(
+                    access_token
+                )
             )
-        )
 
-        playlist_id = (
-            YouTubeService.get_uploads_playlist_id(
-                access_token
+            if not channel_response["items"]:
+                raise Exception(
+                    "No YouTube channel found"
+                )
+
+            total_videos_created = 0
+            synced_channels = []
+
+            for channel_data in channel_response["items"]:
+
+                channel = (
+                    ChannelService.get_or_create_channel(
+                        db=db,
+                        user_id=user_id,
+                        channel_data=channel_data
+                    )
+                )
+
+                playlist_id = (
+                    YouTubeService.get_uploads_playlist_id(
+                        access_token
+                    )
+                )
+
+                all_videos = (
+                    YouTubeService.get_all_videos_from_playlist(
+                        access_token,
+                        playlist_id
+                    )
+                )
+
+                videos_created = (
+                    VideoSyncService.sync_videos(
+                        db=db,
+                        channel=channel,
+                        youtube_items=all_videos
+                    )
+                )
+
+                channel.last_synced_at = datetime.now(timezone.utc)
+                db.flush()
+
+                total_videos_created += videos_created
+                synced_channels.append(channel.title)
+
+            analytics_synced = (
+                SyncService.sync_analytics(
+                    db=db,
+                    user_id=user_id
+                )
             )
-        )
 
-        videos_response = (
-            YouTubeService.get_videos_from_playlist(
-                access_token,
-                playlist_id
+            db.commit()
+
+            try:
+                CreatorAnalysisTask.run_for_user(
+                    db, user_id
+                )
+            except Exception as analysis_error:
+                logger.warning(
+                    "Creator analysis failed after sync for user_id=%d: %s",
+                    user_id, str(analysis_error)
+                )
+
+            logger.info(
+                "Sync success for user_id=%d, channels=%s, "
+                "videos_created=%d, analytics_synced=%d",
+                user_id, ", ".join(synced_channels),
+                total_videos_created, analytics_synced
             )
-        )
 
-        videos_created = (
-            VideoSyncService.sync_videos(
-                db=db,
-                channel=channel,
-                youtube_response=videos_response
+            return {
+                "status": "success",
+                "channels": synced_channels,
+                "videos_created": total_videos_created,
+                "analytics_synced": analytics_synced
+            }
+
+        except Exception as e:
+            db.rollback()
+            logger.error(
+                "Sync failure for user_id=%d: %s",
+                user_id, str(e)
             )
-        )
-
-        analytics_synced = (
-            SyncService.sync_analytics(
-                db=db,
-                user_id=user_id
-            )
-        )
-
-        return {
-            "status": "success",
-            "channel": channel.title,
-            "videos_created": videos_created,
-            "analytics_synced": analytics_synced
-        }
+            raise

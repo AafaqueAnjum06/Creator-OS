@@ -25,7 +25,7 @@ class SnapshotRepository:
         )
 
         db.add(snapshot)
-        db.commit()
+        db.flush()
         db.refresh(snapshot)
 
         return snapshot

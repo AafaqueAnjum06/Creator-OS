@@ -1,31 +1,31 @@
-from app.db.session import SessionLocal
-
-from app.repositories.user_repository import UserRepository
-
-from app.services.google_token_service import GoogleTokenService
+import pytest
+from unittest.mock import patch, MagicMock
 from app.services.youtube_service import YouTubeService
 
-db = SessionLocal()
 
-user = UserRepository.get_by_email(
-    db,
-    "aafaqueanjum9794@gmail.com"
-)
+def test_get_uploads_playlist_id():
+    """Test extracting uploads playlist ID from channel response."""
+    mock_response = {
+        "items": [{
+            "contentDetails": {
+                "relatedPlaylists": {
+                    "uploads": "UU_test_playlist"
+                }
+            }
+        }]
+    }
 
-refresh_token = user.google_refresh_token
+    with patch.object(
+        YouTubeService,
+        "get_my_channel",
+        return_value=None
+    ):
+        with patch(
+            "app.services.youtube_service.YouTubeService.build_client"
+        ) as mock_build:
+            mock_youtube = MagicMock()
+            mock_build.return_value = mock_youtube
+            mock_youtube.channels().list().execute.return_value = mock_response
 
-access_token = (
-    GoogleTokenService.refresh_access_token(
-        refresh_token
-    )
-)
-
-playlist_id = (
-    YouTubeService.get_uploads_playlist_id(
-        access_token
-    )
-)
-
-print(playlist_id)
-
-db.close()
+            result = YouTubeService.get_uploads_playlist_id("test_token")
+            assert result == "UU_test_playlist"
