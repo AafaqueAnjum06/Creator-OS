@@ -20,7 +20,7 @@ class CreatorFeatures(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
 
     user_id: Mapped[int] = mapped_column(
-        ForeignKey("users.id"),
+        ForeignKey("users.id", ondelete="CASCADE"),
         unique=True,
         nullable=False,
         index=True
@@ -89,6 +89,11 @@ class CreatorFeatures(Base):
     audience_behavior: Mapped[dict] = mapped_column(
         JSON,
         default=dict
+    )
+
+    last_analysis_hash: Mapped[str | None] = mapped_column(
+        String,
+        nullable=True,
     )
 
     updated_at: Mapped[datetime] = mapped_column(

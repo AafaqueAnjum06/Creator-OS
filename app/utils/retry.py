@@ -1,4 +1,5 @@
 import time
+import random
 import functools
 from typing import Type, Tuple
 
@@ -10,15 +11,17 @@ def retry_with_backoff(
     base_delay: float = 1.0,
     max_delay: float = 60.0,
     exceptions: Tuple[Type[Exception], ...] = (Exception,),
+    jitter: bool = True,
 ):
     """
-    Retry decorator with exponential backoff.
+    Retry decorator with exponential backoff and optional jitter.
 
     Args:
         max_retries: Maximum number of retry attempts.
         base_delay: Initial delay in seconds.
         max_delay: Maximum delay in seconds.
         exceptions: Tuple of exception types to catch and retry on.
+        jitter: If True, adds random jitter to prevent thundering herd.
     """
 
     def decorator(func):
@@ -45,6 +48,9 @@ def retry_with_backoff(
                         base_delay * (2 ** attempt),
                         max_delay
                     )
+
+                    if jitter:
+                        delay = delay * (0.5 + random.random() * 0.5)
 
                     logger.warning(
                         "Retry attempt %d/%d for %s in %.1fs: %s",

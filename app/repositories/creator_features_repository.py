@@ -35,6 +35,7 @@ class CreatorFeaturesRepository:
         content_style: str | None = None,
         growth_pattern: str | None = None,
         audience_behavior: dict | None = None,
+        last_analysis_hash: str | None = None,
     ) -> CreatorFeatures:
 
         features = CreatorFeatures(
@@ -52,6 +53,7 @@ class CreatorFeaturesRepository:
             content_style=content_style,
             growth_pattern=growth_pattern,
             audience_behavior=audience_behavior or {},
+            last_analysis_hash=last_analysis_hash,
         )
 
         db.add(features)
@@ -78,6 +80,7 @@ class CreatorFeaturesRepository:
         content_style: str | None = None,
         growth_pattern: str | None = None,
         audience_behavior: dict | None = None,
+        last_analysis_hash: str | None = None,
     ) -> CreatorFeatures:
 
         if niche is not None:
@@ -106,6 +109,8 @@ class CreatorFeaturesRepository:
             features.growth_pattern = growth_pattern
         if audience_behavior is not None:
             features.audience_behavior = audience_behavior
+        if last_analysis_hash is not None:
+            features.last_analysis_hash = last_analysis_hash
 
         db.flush()
         db.refresh(features)

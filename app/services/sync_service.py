@@ -11,6 +11,7 @@ from app.services.youtube_service import YouTubeService
 
 from app.models.video_analytics import VideoAnalytics
 from app.models.video_analytics_snapshot import VideoAnalyticsSnapshot
+from app.services.snapshot_service import SnapshotService
 
 from app.core.logger import logger
 
@@ -109,36 +110,19 @@ class SyncService:
                 db.add(analytics)
                 existing_video_ids.add(video_id)
 
-        latest_snapshot_rows = (
-            db.query(
-                VideoAnalyticsSnapshot.video_id,
-                VideoAnalyticsSnapshot.views,
-                VideoAnalyticsSnapshot.likes,
-                VideoAnalyticsSnapshot.comments,
-            )
-            .filter(VideoAnalyticsSnapshot.video_id.in_(video_db_ids))
-            .distinct(VideoAnalyticsSnapshot.video_id)
-            .order_by(
-                VideoAnalyticsSnapshot.video_id,
-                VideoAnalyticsSnapshot.fetched_at.desc(),
-            )
-            .all()
-        )
-        latest_snapshots = {
-            row.video_id: row
-            for row in latest_snapshot_rows
-        }
-
+        created_count = 0
         for video_id, stats in video_id_to_stats.items():
-            snapshot = VideoAnalyticsSnapshot(
+            snapshot = SnapshotService.create_if_changed(
+                db,
                 video_id=video_id,
                 views=stats["views"],
                 likes=stats["likes"],
                 comments=stats["comments"],
             )
-            db.add(snapshot)
+            if snapshot is not None:
+                created_count += 1
 
-        return len(video_id_to_stats)
+        return created_count
 
     @staticmethod
     def sync_analytics(
@@ -153,6 +137,11 @@ class SyncService:
                 user_id
             )
         )
+
+        if not refresh_token:
+            raise ValueError(
+                f"No refresh token available for user_id={user_id}"
+            )
 
         access_token = (
             GoogleTokenService.refresh_access_token(

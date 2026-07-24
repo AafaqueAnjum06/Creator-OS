@@ -2,16 +2,15 @@ from sqlalchemy.orm import Session
 
 from app.core.logger import logger
 from app.repositories.creator_features_repository import (
-    CreatorFeaturesRepository
+    CreatorFeaturesRepository,
 )
 from app.repositories.ai_insight_repository import AIInsightRepository
 from app.repositories.recommendation_repository import RecommendationRepository
-from app.services.analytics_engine.creator_profile_service import (
-    CreatorProfileService
+from app.repositories.creator_analysis_run_repository import (
+    CreatorAnalysisRunRepository,
 )
-from app.services.analytics_engine.insight_service import InsightService
-from app.services.ai_engine.recommendation_service import (
-    RecommendationService
+from app.services.analytics_engine.creator_profile_service import (
+    CreatorProfileService,
 )
 from app.tasks.creator_analysis_task import CreatorAnalysisTask
 
@@ -108,12 +107,6 @@ class CreatorBrainService:
             db, user_id
         )
 
-        if not insights:
-            InsightService.generate_insights(db, user_id)
-            insights = AIInsightRepository.get_latest_batch(
-                db, user_id
-            )
-
         return [_serialize_insight(i) for i in insights]
 
     @staticmethod
@@ -125,14 +118,6 @@ class CreatorBrainService:
             db, user_id
         )
 
-        if not recommendations:
-            RecommendationService.generate_recommendations(
-                db, user_id
-            )
-            recommendations = RecommendationRepository.get_latest_batch(
-                db, user_id
-            )
-
         return [_serialize_recommendation(r) for r in recommendations]
 
     @staticmethod
@@ -140,11 +125,60 @@ class CreatorBrainService:
         db: Session,
         user_id: int,
     ) -> dict:
-        insight_batches = AIInsightRepository.get_batches(db, user_id)
-        rec_batches = RecommendationRepository.get_batches(db, user_id)
+
+        raw_insight_batches = AIInsightRepository.get_batches(
+            db,
+            user_id
+        )
+
+        raw_rec_batches = RecommendationRepository.get_batches(
+            db,
+            user_id
+        )
+
+        runs = CreatorAnalysisRunRepository.get_by_user_id(
+            db,
+            user_id
+        )
+
+
+        insight_batches = [
+            {
+                "batch_timestamp": batch["created_at"],
+                "count": batch["insight_count"],
+            }
+            for batch in raw_insight_batches
+        ]
+
+
+        rec_batches = [
+            {
+                "batch_timestamp": batch["created_at"],
+                "count": batch["rec_count"],
+            }
+            for batch in raw_rec_batches
+        ]
+
+
         return {
             "insight_batches": insight_batches,
+
             "rec_batches": rec_batches,
+
+            "runs": [
+                {
+                    "id": r.id,
+                    "provider": r.provider,
+                    "model": r.model,
+                    "analysis_type": r.analysis_type,
+                    "videos_analyzed": r.videos_analyzed,
+                    "insights_count": r.insights_count,
+                    "recommendations_count": r.recommendations_count,
+                    "summary": r.summary,
+                    "created_at": r.created_at,
+                }
+                for r in runs
+            ],
         }
 
     @staticmethod

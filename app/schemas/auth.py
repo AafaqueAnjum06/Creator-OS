@@ -10,6 +10,7 @@ class UserData(BaseModel):
 
 
 class ChannelData(BaseModel):
+    id: int
     title: str
     subscribers: int
     videos: int

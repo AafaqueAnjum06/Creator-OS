@@ -1,0 +1,397 @@
+services:
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      retries: 5
+      start_period: 10s
+
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: "0.5"
+
+    networks:
+      - app-network
+
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+      BACKEND_URL: ${BACKEND_URL:-http://localhost:8000}
+
+      SECURE_COOKIES: ${SECURE_COOKIES:-false}
+
+
+    depends_on:
+      redis:
+        condition: service_healthy
+
+
+    ports:
+      - "8000:8000"
+
+
+    command: >
+      sh -c "alembic upgrade head &&
+      uvicorn app.main:app
+      --host 0.0.0.0
+      --port 8000
+      --workers 4
+      --timeout-keep-alive 30"
+
+
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import http.client; conn=http.client.HTTPConnection('localhost',8000); conn.request('GET','/api/v1/health'); resp=conn.getresponse(); exit(0) if resp.status==200 else exit(1)"
+        ]
+
+      interval: 30s
+      timeout: 10s
+      start_period: 40s
+      retries: 3
+
+
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: "1.0"
+
+
+    stop_grace_period: 30s
+    stop_signal: SIGTERM
+
+
+    networks:
+      - app-network
+
+
+
+  frontend:
+
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+
+
+    restart: unless-stopped
+
+
+    environment:
+
+      NEXT_PUBLIC_API_URL:
+        ${NEXT_PUBLIC_API_URL:-http://localhost:8000/api/v1}
+
+
+    ports:
+      - "3000:3000"
+
+
+    depends_on:
+
+      backend:
+        condition: service_healthy
+
+
+    deploy:
+
+      resources:
+
+        limits:
+
+          memory: 512M
+          cpus: "0.5"
+
+
+    stop_grace_period: 30s
+
+
+    networks:
+      - app-network
+
+
+
+
+  celery-worker:
+
+    build:
+
+      context: .
+      dockerfile: Dockerfile
+
+
+    restart: unless-stopped
+
+
+    env_file:
+
+      - .env
+
+
+    environment:
+
+      DATABASE_URL: ${DATABASE_URL}
+
+      REDIS_URL: redis://redis:6379/0
+
+      CELERY_BROKER_URL: redis://redis:6379/0
+
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+
+
+
+    depends_on:
+
+      redis:
+
+        condition: service_healthy
+
+
+
+    command:
+
+      celery -A app.tasks.celery_app worker
+      --loglevel=info
+      --concurrency=4
+      --max-tasks-per-child=50
+
+
+
+    healthcheck:
+
+      test:
+
+        [
+          "CMD-SHELL",
+          "celery -A app.tasks.celery_app inspect ping || exit 1"
+        ]
+
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+
+
+
+    deploy:
+
+      resources:
+
+        limits:
+
+          memory: 512M
+          cpus: "1.0"
+
+
+
+    stop_grace_period: 30s
+    stop_signal: SIGTERM
+
+
+
+    networks:
+
+      - app-network
+
+
+
+
+
+  celery-beat:
+
+
+    build:
+
+      context: .
+      dockerfile: Dockerfile
+
+
+
+    restart: unless-stopped
+
+
+
+    env_file:
+
+      - .env
+
+
+
+    environment:
+
+
+      DATABASE_URL: ${DATABASE_URL}
+
+
+      REDIS_URL: redis://redis:6379/0
+
+      CELERY_BROKER_URL: redis://redis:6379/0
+
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+
+
+
+
+    depends_on:
+
+
+      redis:
+
+        condition: service_healthy
+
+
+
+      celery-worker:
+
+        condition: service_started
+
+
+
+
+    command:
+
+
+      celery -A app.tasks.celery_app beat
+      --loglevel=info
+
+
+
+
+    deploy:
+
+
+      resources:
+
+
+        limits:
+
+          memory: 256M
+
+          cpus: "0.5"
+
+
+
+
+    stop_grace_period: 10s
+
+    stop_signal: SIGTERM
+
+
+
+    networks:
+
+
+      - app-network
+
+
+
+
+
+  flower:
+
+
+    image: mher/flower:2.0
+
+
+    restart: unless-stopped
+
+
+
+    environment:
+
+
+      CELERY_BROKER_URL: redis://redis:6379/0
+
+      FLOWER_PORT: 5555
+
+
+
+
+    ports:
+
+
+      - "5555:5555"
+
+
+
+
+    depends_on:
+
+
+      redis:
+
+
+        condition: service_healthy
+
+
+
+
+    deploy:
+
+
+      resources:
+
+
+        limits:
+
+
+          memory: 256M
+
+          cpus: "0.5"
+
+
+
+
+    networks:
+
+
+      - app-network
+
+
+
+
+
+volumes:
+
+
+  redis_data:
+
+
+
+
+networks:
+
+
+  app-network:
+
+    driver: bridge

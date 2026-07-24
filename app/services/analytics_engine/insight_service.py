@@ -37,6 +37,16 @@ class InsightService:
             )
 
         for insight in insights:
+            existing = AIInsightRepository.get_by_user_id_and_type(
+                db, user_id, insight["type"]
+            )
+            is_duplicate = any(
+                e.title == insight["title"]
+                for e in existing[-20:]
+            )
+            if is_duplicate:
+                continue
+
             AIInsightRepository.create(
                 db,
                 user_id=user_id,

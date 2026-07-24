@@ -1,0 +1,34 @@
+[run]
+source = app
+omit =
+    */migrations/*
+    */tests/*
+    */venv/*
+    */__pycache__/*
+    */.git/*
+    app/main.py
+    app/tasks/celery_app.py
+
+[report]
+exclude_lines =
+    pragma: no cover
+    def __repr__
+    if __name__ == .__main__.:
+    raise NotImplementedError
+    if False:
+    if self.debug:
+    @abstractmethod
+    @abc.abstractmethod
+
+ignore_errors = True
+
+[html]
+directory = coverage_html_report
+
+[xml]
+output = coverage.xml
+
+[paths]
+source =
+    app
+    .

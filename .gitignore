@@ -3,13 +3,26 @@ __pycache__/
 *.pyc
 *.pyo
 *.pyd
-.env
-.env.example
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
 .venv/
 venv/
 
-# FastAPI / logs
+# Secrets
+.env
+.env.local
+.env.*.local
+.env.production
+DBpass.txt
+
+# Logs & runtime artifacts
 *.log
+*.err
+celerybeat-schedule
+celerybeat-schedule.*
 
 # Database
 *.db
@@ -18,16 +31,44 @@ venv/
 # Migrations cache
 alembic/versions/__pycache__/
 
-# Node frontend
-frontend/node_modules/
-frontend/.next/
-frontend/out/
+# Node / JS
+node_modules/
+npm-debug.log*
+package-lock.json
+
+# Frontend (Next.js)
+.next/
+out/
+.eslintcache
+tsconfig.tsbuildinfo
+next-env.d.ts
+.vercel/
 
 # OS files
 .DS_Store
 Thumbs.db
 
-# IDE
+# IDE / editor
 .vscode/
 .idea/
-DBpass.txt
+*.swp
+*.swo
+*~
+
+# Testing
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+.pytest_cache/
+htmlcov/
+.coverage
+coverage/
+
+# Backups (runtime)
+backups/
+logs/
+
+# Stray artifacts
+=

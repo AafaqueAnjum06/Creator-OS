@@ -1,0 +1,77 @@
+{
+  "name": "creator-analytics-assistant-v2",
+  "version": "2.0.0",
+  "description": "Creator OS - AI-powered command center for content creators",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "npm run test:backend && npm run test:frontend",
+    "test:backend": "cd venv && pytest ../tests -v --cov=app --cov-report=term-missing",
+    "test:backend:ci": "cd venv && pytest ../tests -v --cov=app --cov-report=xml --cov-report=term-missing --cov-fail-under=80",
+    "test:frontend": "cd frontend && npx tsc --noEmit && npm run lint && npm run build",
+    "test:e2e": "npx playwright test",
+    "test:e2e:chromium": "npx playwright test --project=chromium",
+    "test:e2e:auth": "npx playwright test --project=auth",
+    "test:e2e:dashboard": "npx playwright test --project=dashboard",
+    "test:e2e:videos": "npx playwright test --project=videos",
+    "test:e2e:growth": "npx playwright test --project=growth",
+    "test:e2e:creator-brain": "npx playwright test --project=creator-brain",
+    "test:e2e:ideas": "npx playwright test --project=ideas",
+    "test:e2e:settings": "npx playwright test --project=settings",
+    "test:e2e:onboarding": "npx playwright test --project=onboarding",
+    "test:e2e:sync": "npx playwright test --project=sync",
+    "test:e2e:assistant": "npx playwright test --project=assistant",
+    "test:e2e:accessibility": "npx playwright test --project=accessibility",
+    "test:e2e:visual": "npx playwright test --project=visual-regression",
+    "test:e2e:mobile": "npx playwright test --project=mobile-chrome --project=mobile-safari --project=tablet",
+    "test:e2e:network": "npx playwright test --project=network",
+    "test:e2e:performance": "npx playwright test --project=performance",
+    "test:e2e:security": "npx playwright test --project=security",
+    "test:e2e:dark-mode": "npx playwright test --project=dark-mode",
+    "test:e2e:ci": "npx playwright test --project=chromium --project=accessibility --project=visual-regression --project=network --project=performance",
+    "test:all": "npx playwright test",
+    "test:load": "cd loadtests && locust -f locustfile.py --headless -u 10 -r 2 --run-time 30s --host http://localhost:8000",
+    "test:load:web": "cd loadtests && locust -f locustfile.py --web-port 8089",
+    "test:coverage": "npm run test:backend:ci",
+    "test:flaky": "python -m pytest tests/test_flaky_detection.py -v",
+    "test:sync-stress": "python -m pytest tests/test_sync_pipeline_stress.py -v",
+    "test:security": "python -m pytest tests/test_security_*.py -v",
+    "lint": "npm run lint:frontend && npm run lint:backend",
+    "lint:frontend": "cd frontend && npx eslint .",
+    "lint:backend": "cd venv && ruff check ../app",
+    "typecheck": "npm run typecheck:frontend && npm run typecheck:backend",
+    "typecheck:frontend": "cd frontend && npx tsc --noEmit",
+    "typecheck:backend": "cd venv && mypy ../app --strict",
+    "build": "cd frontend && npm run build",
+    "dev": "cd frontend && npm run dev",
+    "report": "npx playwright show-report e2e/reports/html"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AafaqueAnjum06/creator-analytics-assistant-v2.git"
+  },
+  "keywords": [
+    "creator-os",
+    "youtube-analytics",
+    "ai-insights",
+    "content-creator"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/AafaqueAnjum06/creator-analytics-assistant-v2/issues"
+  },
+  "homepage": "https://github.com/AafaqueAnjum06/creator-analytics-assistant-v2#readme",
+  "devDependencies": {
+    "@next/eslint-plugin-next": "^16.2.10",
+    "@playwright/test": "^1.61.1",
+    "@types/node": "^26.1.0",
+    "axe-playwright": "^2.2.2",
+    "eslint-import-resolver-typescript": "^4.4.5",
+    "playwright-lighthouse": "^3.2.6"
+  }
+}

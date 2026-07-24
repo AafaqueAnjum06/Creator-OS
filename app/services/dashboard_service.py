@@ -14,33 +14,34 @@ class DashboardService:
     @staticmethod
     def _get_channel_ids(
         db: Session,
-        user_id: int
+        user_id: int,
+        channel_id: int | None = None,
     ) -> list[int]:
-        rows = (
-            db.query(Channel.id)
-            .filter(Channel.user_id == user_id)
-            .all()
-        )
+        query = db.query(Channel.id).filter(Channel.user_id == user_id)
+        if channel_id is not None:
+            query = query.filter(Channel.id == channel_id)
+        rows = query.all()
         return [row[0] for row in rows]
 
     @staticmethod
     def _get_channels(
         db: Session,
-        user_id: int
+        user_id: int,
+        channel_id: int | None = None,
     ) -> list[Channel]:
-        return (
-            db.query(Channel)
-            .filter(Channel.user_id == user_id)
-            .all()
-        )
+        query = db.query(Channel).filter(Channel.user_id == user_id)
+        if channel_id is not None:
+            query = query.filter(Channel.id == channel_id)
+        return query.all()
 
     @staticmethod
     def get_dashboard(
         db: Session,
-        user_id: int
+        user_id: int,
+        channel_id: int | None = None,
     ):
 
-        channels = DashboardService._get_channels(db, user_id)
+        channels = DashboardService._get_channels(db, user_id, channel_id=channel_id)
 
         if not channels:
             return {
@@ -84,23 +85,35 @@ class DashboardService:
 
         first = channels[0]
 
-        total_subs = sum(c.subscriber_count for c in channels)
-        total_videos = sum(c.video_count for c in channels)
-        total_views = sum(c.view_count for c in channels)
+        actual_video_count = (
+            db.query(func.count(Video.id))
+            .filter(Video.channel_id.in_(channel_ids))
+            .scalar()
+        ) or 0
+
+        video_counts = dict(
+            db.query(Video.channel_id, func.count(Video.id))
+            .filter(Video.channel_id.in_(channel_ids))
+            .group_by(Video.channel_id)
+            .all()
+        )
 
         return {
             "channel": {
+                "id": first.id,
                 "title": first.title,
                 "subscribers": first.subscriber_count,
-                "videos": first.video_count,
+                "videos": video_counts.get(first.id, 0),
                 "views": first.view_count,
+                "last_intelligence_updated_at": first.last_intelligence_updated_at,
             },
             "channels": [
                 {
                     "title": c.title,
                     "subscribers": c.subscriber_count,
-                    "videos": c.video_count,
+                    "videos": video_counts.get(c.id, 0),
                     "views": c.view_count,
+                    "last_intelligence_updated_at": c.last_intelligence_updated_at,
                 }
                 for c in channels
             ],
@@ -108,7 +121,8 @@ class DashboardService:
             "totals": {
                 "views": result.total_views,
                 "likes": result.total_likes,
-                "comments": result.total_comments
+                "comments": result.total_comments,
+                "videos": actual_video_count
             },
 
             "top_video": top_video
@@ -120,10 +134,11 @@ class DashboardService:
         user_id: int,
         page: int = 1,
         page_size: int = 20,
-        search: str | None = None
+        search: str | None = None,
+        channel_id: int | None = None,
     ):
 
-        channel_ids = DashboardService._get_channel_ids(db, user_id)
+        channel_ids = DashboardService._get_channel_ids(db, user_id, channel_id=channel_id)
 
         if not channel_ids:
             return {
@@ -187,10 +202,11 @@ class DashboardService:
         db: Session,
         user_id: int,
         page: int = 1,
-        page_size: int = 20
+        page_size: int = 20,
+        channel_id: int | None = None,
     ):
 
-        channel_ids = DashboardService._get_channel_ids(db, user_id)
+        channel_ids = DashboardService._get_channel_ids(db, user_id, channel_id=channel_id)
 
         if not channel_ids:
             return {
@@ -252,6 +268,7 @@ class DashboardService:
             snapshot_rows = (
                 db.query(snapshot_ranked)
                 .filter(snapshot_ranked.c.rank <= 2)
+                .order_by(snapshot_ranked.c.video_id, snapshot_ranked.c.rank)
                 .all()
             )
 
@@ -300,10 +317,11 @@ class DashboardService:
     @staticmethod
     def get_top_videos(
         db: Session,
-        user_id: int
+        user_id: int,
+        channel_id: int | None = None,
     ):
 
-        channel_ids = DashboardService._get_channel_ids(db, user_id)
+        channel_ids = DashboardService._get_channel_ids(db, user_id, channel_id=channel_id)
 
         if not channel_ids:
             return []

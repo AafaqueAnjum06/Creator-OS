@@ -48,6 +48,28 @@ class SnapshotRepository:
         )
     
     @staticmethod
+    def get_by_user_id(
+        db: Session,
+        user_id: int,
+    ):
+        from app.models.video import Video
+        from app.models.channel import Channel
+        video_ids = (
+            db.query(Video.id)
+            .join(Channel, Video.channel_id == Channel.id)
+            .filter(Channel.user_id == user_id)
+            .all()
+        )
+        if not video_ids:
+            return []
+        video_ids_list = [v[0] for v in video_ids]
+        return (
+            db.query(VideoAnalyticsSnapshot)
+            .filter(VideoAnalyticsSnapshot.video_id.in_(video_ids_list))
+            .all()
+        )
+
+    @staticmethod
     def get_by_video_id(
         db: Session,
         video_id: int

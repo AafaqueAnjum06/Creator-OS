@@ -12,22 +12,19 @@ class Settings(BaseSettings):
 
     JWT_SECRET_KEY: str
     JWT_ALGORITHM: str = "HS256"
-    SESSION_SECRET_KEY: str | None = None
+    SESSION_SECRET_KEY: str
 
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
 
-    SECURE_COOKIES: bool = False
+    SECURE_COOKIES: bool = True
 
-    OPENAI_API_KEY: str | None = None
-
-    LLM_PROVIDER: str = "opencode"
     OPENCODE_API_KEY: str | None = None
     OPENCODE_BASE_URL: str | None = None
     OPENCODE_MODEL: str = "deepseek-v4-flash"
 
-    GEMINI_API_KEY: str | None = None
-    GEMINI_BASE_URL: str = "https://generativelanguage.googleapis.com/v1beta/openai/"
-    GEMINI_MODEL: str = "gemini-2.0-flash"
+    NEMOTRON_API_KEY: str | None = None
+    NEMOTRON_BASE_URL: str | None = None
+    NEMOTRON_MODEL: str = "nvidia/nemotron-3-ultra-550b-a55b"
 
     NVIDIA_API_KEY: str | None = None
     NVIDIA_BASE_URL: str | None = None
@@ -36,6 +33,29 @@ class Settings(BaseSettings):
     GROK_API_KEY: str | None = None
     GROK_BASE_URL: str | None = None
     GROK_MODEL: str | None = None
+
+    GOOGLE_TOKEN_ENCRYPTION_KEY: str = ""
+
+    SENTRY_DSN: str | None = None
+
+    VIDEO_INTELLIGENCE_EXTRACTION_LIMIT: int = 50
+    ADMIN_USER_IDS: str = ""
+
+    RATE_LIMIT_REQUESTS: int = 100
+    RATE_LIMIT_WINDOW: int = 120
+
+    PIPELINE_MAX_CONCURRENT_VIDEOS: int = 5
+    PIPELINE_VIDEO_BATCH_SIZE: int = 5
+    LLM_CACHE_TTL_SECONDS: int = 604800
+    LLM_CACHE_ENABLED: bool = True
+    LLM_ADAPTIVE_CONCURRENCY: bool = True
+    LLM_CIRCUIT_BREAKER_THRESHOLD: int = 5
+    LLM_CIRCUIT_BREAKER_TIMEOUT: int = 300
+
+    YT_TRANSCRIPT_PROXY_URL: str | None = None
+    YT_TRANSCRIPT_WEBSHARE_USERNAME: str | None = None
+    YT_TRANSCRIPT_WEBSHARE_PASSWORD: str | None = None
+    YT_TRANSCRIPT_RATE_LIMIT_SECONDS: float = 2.0
 
     model_config = SettingsConfigDict(
         env_file=".env",

@@ -1,0 +1,83 @@
+name: Load Tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      users:
+        description: Number of concurrent users
+        required: true
+        default: "100"
+      spawn-rate:
+        description: User spawn rate per second
+        required: true
+        default: "10"
+      run-time:
+        description: Test duration (e.g. 5m, 30s)
+        required: true
+        default: "5m"
+      host:
+        description: Target host URL
+        required: true
+        default: "http://localhost:8000"
+
+jobs:
+  load-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install locust
+
+      - name: Run Locust load tests
+        run: |
+          locust -f loadtests/locustfile.py \
+            --host=${{ github.event.inputs.host }} \
+            --users=${{ github.event.inputs.users }} \
+            --spawn-rate=${{ github.event.inputs.spawn-rate }} \
+            --run-time=${{ github.event.inputs.run-time }} \
+            --headless \
+            --html=loadtest-report.html \
+            --json > loadtest-results.json
+
+      - name: Upload HTML report
+        uses: actions/upload-artifact@v4
+        with:
+          name: loadtest-html-report
+          path: loadtest-report.html
+          retention-days: 30
+
+      - name: Upload JSON results
+        uses: actions/upload-artifact@v4
+        with:
+          name: loadtest-json-results
+          path: loadtest-results.json
+          retention-days: 30
+
+      - name: Check performance thresholds
+        run: |
+          fail_ratio=$(jq -r '.results_stats.fail_ratio' loadtest-results.json)
+          avg_response=$(jq -r '.results_stats.avg_response_time' loadtest-results.json)
+          p95=$(jq -r '.results_stats.avg_response_time_percentile_95' loadtest-results.json)
+
+          echo "Fail ratio: $fail_ratio"
+          echo "Average response time: ${avg_response}ms"
+          echo "95th percentile: ${p95}ms"
+
+          if (( $(echo "$fail_ratio > 0.01" | bc -l) )); then
+            echo "FAIL: Error rate exceeds 1%"
+            exit 1
+          fi
+          if (( $(echo "$p95 > 5000" | bc -l) )); then
+            echo "FAIL: 95th percentile response time exceeds 5000ms"
+            exit 1
+          fi
+          echo "All performance thresholds passed"

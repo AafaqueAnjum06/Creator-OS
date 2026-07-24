@@ -132,3 +132,61 @@ def test_top_videos_with_data(client, sample_user, db, channel_with_data):
     assert data["success"] is True
     assert len(data["data"]) == 2
     assert data["data"][0]["views"] >= data["data"][1]["views"]
+
+
+def test_dashboard_channel_video_count_uses_db_not_stale_cache(
+    client, sample_user, db, channel_with_data,
+):
+    """video_count should reflect actual DB count, not stale Channel.video_count."""
+    channel, videos = channel_with_data
+
+    channel.video_count = 999
+
+    response = client.get("/api/v1/dashboard/overview")
+    assert response.status_code == 200
+    data = response.json()["data"]
+
+    assert data["channel"]["videos"] == 2
+    assert data["channel"]["videos"] != 999
+
+
+def test_dashboard_multi_channel_aggregates_video_counts(
+    client, sample_user, db, channel_with_data,
+):
+    """Multi-channel dashboard should count videos correctly per channel."""
+    channel, existing_videos = channel_with_data
+
+    channel2 = Channel(
+        youtube_channel_id="test_ch_002",
+        title="Second Channel",
+        description="",
+        subscriber_count=200,
+        video_count=999,
+        view_count=10000,
+        user_id=sample_user.id,
+    )
+    db.add(channel2)
+    db.flush()
+
+    video3 = Video(
+        youtube_video_id="vid_003",
+        title="Video 3",
+        description="Desc 3",
+        published_at=datetime.now(timezone.utc),
+        channel_id=channel2.id,
+    )
+    db.add(video3)
+    db.flush()
+
+    response = client.get("/api/v1/dashboard/overview")
+    assert response.status_code == 200
+    data = response.json()["data"]
+
+    assert len(data["channels"]) == 2
+    assert data["channels"][0]["videos"] == 2
+    assert data["channels"][0]["title"] == "Test Channel"
+    assert data["channels"][1]["videos"] == 1
+    assert data["channels"][1]["title"] == "Second Channel"
+    assert data["channels"][1]["videos"] != 999
+
+    assert data["totals"]["videos"] == 3
