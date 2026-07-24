@@ -1,8 +1,7 @@
-# Creator Analytics Assistant V2
+# Creator OS
 
-[![Backend CI](https://github.com/YOUR_ORG/creator-analytics-assistant-v2/actions/workflows/backend.yml/badge.svg)](https://github.com/YOUR_ORG/creator-analytics-assistant-v2/actions/workflows/backend.yml)
-[![Frontend CI](https://github.com/YOUR_ORG/creator-analytics-assistant-v2/actions/workflows/frontend.yml/badge.svg)](https://github.com/YOUR_ORG/creator-analytics-assistant-v2/actions/workflows/frontend.yml)
-[![Full Stack CI](https://github.com/YOUR_ORG/creator-analytics-assistant-v2/actions/workflows/full-stack.yml/badge.svg)](https://github.com/YOUR_ORG/creator-analytics-assistant-v2/actions/workflows/full-stack.yml)
+[![Lint & TypeCheck](https://github.com/AafaqueAnjum06/Creator-OS/actions/workflows/lint-typecheck.yml/badge.svg)](https://github.com/AafaqueAnjum06/Creator-OS/actions/workflows/lint-typecheck.yml)
+[![Deploy](https://github.com/AafaqueAnjum06/Creator-OS/actions/workflows/deploy.yml/badge.svg)](https://github.com/AafaqueAnjum06/Creator-OS/actions/workflows/deploy.yml)
 
 AI-powered YouTube analytics platform. Track performance, discover insights, and optimize your content strategy.
 
@@ -146,7 +145,8 @@ AI-powered YouTube analytics platform. Track performance, discover insights, and
 
 ```bash
 # Clone and enter project
-cd creator-analytics-assistant-v2
+git clone https://github.com/AafaqueAnjum06/Creator-OS.git
+cd Creator-OS
 
 # Create virtual environment
 python -m venv venv
@@ -171,8 +171,8 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
 ```bash
 cd frontend
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 ### Celery Workers
@@ -289,13 +289,12 @@ Key variables:
 
 ### GitHub Actions Workflows
 
-Three CI/CD workflows run on push/PR to `main` and `develop`:
+Two CI/CD workflows run on push/PR:
 
 | Workflow | Triggers | Actions |
 |----------|----------|---------|
-| `backend.yml` | `app/**`, `tests/**`, `requirements.txt`, `alembic/**` | Lint (ruff), migrate, test (pytest with coverage) |
-| `frontend.yml` | `frontend/**` | Typecheck, lint, test (vitest), production build |
-| `full-stack.yml` | All pushes to `main` | Backend tests + Frontend tests + Frontend build |
+| `lint-typecheck.yml` | All branches | Ruff lint, mypy typecheck, TypeScript check, ESLint, pytest |
+| `deploy.yml` | `main` branch | Build & deploy backend + frontend to production |
 
 ### Required Secrets
 
@@ -613,13 +612,13 @@ pytest tests/test_health.py -v
 cd frontend
 
 # Run tests
-npm test
+pnpm test
 
 # Watch mode
-npm run test:watch
+pnpm test:watch
 
 # Production build
-npm run build
+pnpm build
 ```
 
 ### Load Testing
@@ -665,8 +664,8 @@ Current API version: `2.1.0`
 
 ```bash
 # 1. Clone and configure
-git clone https://github.com/YOUR_ORG/creator-analytics-assistant-v2.git
-cd creator-analytics-assistant-v2
+git clone https://github.com/AafaqueAnjum06/Creator-OS.git
+cd Creator-OS
 
 # 2. Configure environment
 cp .env.production.example .env
