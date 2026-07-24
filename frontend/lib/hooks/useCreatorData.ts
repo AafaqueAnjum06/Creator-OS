@@ -22,9 +22,6 @@ import type {
   AnalysisRunItem,
   DataHealthData,
   ExecutiveOverviewData,
-  IntelligenceV2Event,
-  IntelligenceV2Risk,
-  IntelligenceV2Executive,
 } from '../api/endpoints';
 import { useAppStore } from '../store/useAppStore';
 

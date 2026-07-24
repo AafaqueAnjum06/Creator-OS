@@ -1,4 +1,4 @@
-import { TrendingUp, TrendingDown, Minus, AlertCircle } from 'lucide-react';
+import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
 
 import type { ExecutiveMomentum } from '@/lib/api/endpoints';
 

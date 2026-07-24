@@ -1,4 +1,4 @@
-import { BarChart3, Users, TrendingUp, Eye } from 'lucide-react';
+import { Users, TrendingUp, Eye } from 'lucide-react';
 
 import type { ExecutivePrediction } from '@/lib/api/endpoints';
 

@@ -23,7 +23,7 @@ export function KeyboardShortcutsModal() {
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === '?' && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
         const tag = (e.target as HTMLElement)?.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') {return;}
         e.preventDefault();
         setOpen((prev) => !prev);
       }
@@ -35,11 +35,11 @@ export function KeyboardShortcutsModal() {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [open]);
 
-  if (!open) return null;
+  if (!open) {return null;}
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <div className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} />
+      <div role="button" tabIndex={0} className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { setOpen(false); } }} />
       <div ref={dialogRef} className="relative bg-card border border-border rounded-xl shadow-2xl max-w-sm w-full mx-4" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
         <div className="px-5 pt-5 pb-3">
           <h2 className="text-base font-bold text-foreground">Keyboard Shortcuts</h2>

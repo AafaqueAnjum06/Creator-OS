@@ -111,13 +111,13 @@ export default function CreatorBrainPage() {
   const lastAnalysis = history && history.length > 0 ? history[0] : null;
 
   function formatTimeAgo(dateStr: string | null): string {
-    if (!dateStr) return 'Never';
+    if (!dateStr) {return 'Never';}
     const diffMs = Date.now() - new Date(dateStr).getTime();
     const diffMins = Math.floor(diffMs / 60000);
-    if (diffMins < 1) return 'Just now';
-    if (diffMins < 60) return `${diffMins}m ago`;
+    if (diffMins < 1) {return 'Just now';}
+    if (diffMins < 60) {return `${diffMins}m ago`;}
     const diffHours = Math.floor(diffMins / 60);
-    if (diffHours < 24) return `${diffHours}h ago`;
+    if (diffHours < 24) {return `${diffHours}h ago`;}
     return `${Math.floor(diffHours / 24)}d ago`;
   }
 
@@ -240,19 +240,19 @@ export default function CreatorBrainPage() {
           <div className="grid gap-4">
             {insights
               .filter((insight) => {
-                if (categoryFilter === 'all') return true;
+                if (categoryFilter === 'all') {return true;}
                 const type = (insight.metadata_json?.insight_type || insight.type || '').toLowerCase();
-                if (categoryFilter === 'audience') return type.includes('audience') || type.includes('engagement') || type.includes('viewer');
-                if (categoryFilter === 'content') return type.includes('content') || type.includes('video') || type.includes('topic') || type.includes('format');
-                if (categoryFilter === 'growth') return type.includes('growth') || type.includes('trend') || type.includes('forecast') || type.includes('opportunity');
-                if (categoryFilter === 'risk') return type.includes('risk') || type.includes('warning') || type.includes('decline') || type.includes('alert');
+                if (categoryFilter === 'audience') {return type.includes('audience') || type.includes('engagement') || type.includes('viewer');}
+                if (categoryFilter === 'content') {return type.includes('content') || type.includes('video') || type.includes('topic') || type.includes('format');}
+                if (categoryFilter === 'growth') {return type.includes('growth') || type.includes('trend') || type.includes('forecast') || type.includes('opportunity');}
+                if (categoryFilter === 'risk') {return type.includes('risk') || type.includes('warning') || type.includes('decline') || type.includes('alert');}
                 return true;
               })
               .map((insight) => {
               const isNew = !readInsightIds.includes(insight.id);
               return (
-                <div key={insight.id} data-testid="insight-card" className={`bg-card border rounded-lg p-6 transition-colors ${isNew ? 'border-sidebar-primary/30 bg-sidebar-primary/[0.02]' : 'border-border'}`}
-                  onClick={() => markInsightRead(insight.id)}>
+                 <div key={insight.id} data-testid="insight-card" role="button" tabIndex={0} className={`bg-card border rounded-lg p-6 transition-colors ${isNew ? 'border-sidebar-primary/30 bg-sidebar-primary/[0.02]' : 'border-border'}`}
+                  onClick={() => markInsightRead(insight.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { markInsightRead(insight.id); } }}>
                   <div className="flex items-start justify-between gap-4 mb-3">
                     <div className="flex-1">
                       <h3 className="font-semibold text-lg">{insight.title}</h3>

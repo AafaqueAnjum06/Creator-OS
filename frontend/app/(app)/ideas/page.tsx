@@ -1,7 +1,7 @@
 'use client';
 
 import { Loader2, Lightbulb, AlertCircle, Save, Sparkles, CheckCircle2, Undo2, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -18,12 +18,12 @@ type UndoAction = {
 function formatTimeAgo(dateStr: string): string {
   const diffMs = Date.now() - new Date(dateStr).getTime();
   const mins = Math.floor(diffMs / 60000);
-  if (mins < 1) return 'just now';
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 1) {return 'just now';}
+  if (mins < 60) {return `${mins}m ago`;}
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) {return `${hours}h ago`;}
   const days = Math.floor(hours / 24);
-  if (days < 30) return `${days}d ago`;
+  if (days < 30) {return `${days}d ago`;}
   return new Date(dateStr).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
 
@@ -36,16 +36,16 @@ export default function IdeasPage() {
   const undoTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   function showUndo(ideaId: number, type: UndoAction['type'], was: boolean) {
-    if (undoTimeout.current) clearTimeout(undoTimeout.current);
+    if (undoTimeout.current) {clearTimeout(undoTimeout.current);}
     setUndo({ ideaId, type, was });
     undoTimeout.current = setTimeout(() => setUndo(null), 4000);
   }
 
   function handleUndo() {
-    if (!undo) return;
-    if (undoTimeout.current) clearTimeout(undoTimeout.current);
-    if (undo.type === 'saved') toggleSavedIdea(undo.ideaId);
-    else toggleUsedIdea(undo.ideaId);
+    if (!undo) {return;}
+    if (undoTimeout.current) {clearTimeout(undoTimeout.current);}
+    if (undo.type === 'saved') {toggleSavedIdea(undo.ideaId);}
+    else {toggleUsedIdea(undo.ideaId);}
     setUndo(null);
   }
 

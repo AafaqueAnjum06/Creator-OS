@@ -23,20 +23,20 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
 
+import ThumbnailWithFallback from '@/components/ui/ThumbnailWithFallback';
 import { useCreatorBrainInsights, useMyChannels } from '@/lib/hooks/useCreatorData';
 import { useAppStore } from '@/lib/store/useAppStore';
 
-import ThumbnailWithFallback from '@/components/ui/ThumbnailWithFallback';
 
 function formatRelativeTime(dateStr: string): string {
   const diffMs = Date.now() - new Date(dateStr).getTime();
   const mins = Math.floor(diffMs / 60000);
-  if (mins < 1) return 'now';
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 1) {return 'now';}
+  if (mins < 60) {return `${mins}m ago`;}
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) {return `${hours}h ago`;}
   const days = Math.floor(hours / 24);
-  if (days < 7) return `${days}d ago`;
+  if (days < 7) {return `${days}d ago`;}
   return new Date(dateStr).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
 
@@ -307,6 +307,8 @@ export default function Sidebar() {
       {/* Mobile drawer overlay */}
       {mobileSidebarOpen && (
         <div
+          role="button"
+          tabIndex={0}
           className="md:hidden fixed inset-0 z-40 bg-black/50"
           onClick={() => setMobileSidebarOpen(false)}
           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { setMobileSidebarOpen(false); } }}

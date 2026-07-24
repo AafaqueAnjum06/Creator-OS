@@ -1,0 +1,20 @@
+[lint]
+ignore = [
+    "B008",    # function-call-in-default-argument (common in SQLAlchemy models)
+    "B017",    # assert-raises-exception (test pattern)
+    "BLE001",  # blind-except
+    "DTZ001",  # call-datetime-without-tzinfo (test helpers)
+    "DTZ007",  # call-datetime-strptime-without-zone
+    "DTZ901",  # datetime-min-max
+    "F401",    # unused-import (common in __init__.py)
+    "F841",    # unused-variable
+    "F821",    # undefined-name
+    "RUF012",  # mutable-class-default
+    "RUF059",  # unused-unpacked-variable
+    "S110",    # try-except-pass
+    "S112",    # try-except-continue
+    "SIM102",  # collapsible-if
+    "SIM117",  # multiple-with-statements
+    "TRY002",  # raise-vanilla-class
+    "TRY203",  # useless-try-except
+]

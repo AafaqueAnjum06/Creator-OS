@@ -50,7 +50,7 @@ const { isAuthenticated, setAuthenticated, setUser, user, currentChannelId, hasC
     let cancelled = false;
 
     if (isAuthenticated && user) {
-      setCheckingAuth(false); // eslint-disable-line react-hooks/set-state-in-effect
+      setCheckingAuth(false);
       return;
     }
 

@@ -23,11 +23,11 @@ export function WhatsNewModal() {
     setOpen(false);
   }
 
-  if (!open) return null;
+  if (!open) {return null;}
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <div className="absolute inset-0 bg-black/50" onClick={handleClose} />
+      <div role="button" tabIndex={0} className="absolute inset-0 bg-black/50" onClick={handleClose} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { handleClose(); } }} />
       <div ref={dialogRef} className="relative bg-card border border-border rounded-xl shadow-2xl max-w-lg w-full mx-4 max-h-[80vh] flex flex-col">
         <div className="flex items-center justify-between px-6 pt-6 pb-2">
           <div className="flex items-center gap-3">

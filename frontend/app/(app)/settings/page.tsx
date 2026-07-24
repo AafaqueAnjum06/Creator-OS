@@ -9,10 +9,10 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { captureEvent } from '@/lib/analytics';
 import type { ChannelListItem } from '@/lib/api/endpoints';
-import { useDashboardOverview, useMyChannels, useConnectYouTube, useDisconnectYouTube, useFullCreatorSync, useJobStatus, useSyncHistory } from '@/lib/hooks/useCreatorData';
-import { useAppStore } from '@/lib/store/useAppStore';
-import { useFocusTrap } from '@/lib/hooks/useFocusTrap';
 import { changelog } from '@/lib/changelog';
+import { useDashboardOverview, useMyChannels, useConnectYouTube, useDisconnectYouTube, useFullCreatorSync, useJobStatus, useSyncHistory } from '@/lib/hooks/useCreatorData';
+import { useFocusTrap } from '@/lib/hooks/useFocusTrap';
+import { useAppStore } from '@/lib/store/useAppStore';
 
 
 
@@ -395,9 +395,10 @@ export default function SettingsPage() {
         <p className="text-xs text-muted-foreground -mt-2">Set targets to track progress against your ambitions.</p>
         <div className="space-y-3">
           <div>
-            <label className="text-sm text-muted-foreground">Weekly subscriber goal</label>
+            <label htmlFor="weekly-subscriber-goal" className="text-sm text-muted-foreground">Weekly subscriber goal</label>
             <div className="flex items-center gap-2 mt-1">
               <input
+                id="weekly-subscriber-goal"
                 type="number"
                 min={0}
                 placeholder={weeklySubscriberGoal !== null ? String(weeklySubscriberGoal) : 'Not set'}
@@ -419,9 +420,10 @@ export default function SettingsPage() {
             </div>
           </div>
           <div>
-            <label className="text-sm text-muted-foreground">Weekly views goal</label>
+            <label htmlFor="weekly-views-goal" className="text-sm text-muted-foreground">Weekly views goal</label>
             <div className="flex items-center gap-2 mt-1">
               <input
+                id="weekly-views-goal"
                 type="number"
                 min={0}
                 placeholder={weeklyViewsGoal !== null ? String(weeklyViewsGoal) : 'Not set'}
@@ -443,9 +445,10 @@ export default function SettingsPage() {
             </div>
           </div>
           <div>
-            <label className="text-sm text-muted-foreground">Monthly upload goal</label>
+            <label htmlFor="monthly-upload-goal" className="text-sm text-muted-foreground">Monthly upload goal</label>
             <div className="flex items-center gap-2 mt-1">
               <input
+                id="monthly-upload-goal"
                 type="number"
                 min={0}
                 placeholder={monthlyUploadGoal !== null ? String(monthlyUploadGoal) : 'Not set'}

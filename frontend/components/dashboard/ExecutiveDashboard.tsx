@@ -1,8 +1,8 @@
 'use client';
 
 import {
-  BrainCircuit, Clock, AlertCircle, RefreshCw,
-  Activity, TrendingUp, Eye, ArrowUp, ChevronDown,
+  BrainCircuit, Clock, AlertCircle,
+  Activity, ChevronDown,
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -19,13 +19,13 @@ import PredictionCard from './PredictionCard';
 import RiskCard from './RiskCard';
 
 function formatTimeAgo(dateStr: string | null): string {
-  if (!dateStr) return '—';
+  if (!dateStr) {return '—';}
   const diffMs = Date.now() - new Date(dateStr).getTime();
   const diffMins = Math.floor(diffMs / 60000);
-  if (diffMins < 1) return 'Just now';
-  if (diffMins < 60) return `${diffMins}m ago`;
+  if (diffMins < 1) {return 'Just now';}
+  if (diffMins < 60) {return `${diffMins}m ago`;}
   const diffHours = Math.floor(diffMins / 60);
-  if (diffHours < 24) return `${diffHours}h ago`;
+  if (diffHours < 24) {return `${diffHours}h ago`;}
   return `${Math.floor(diffHours / 24)}d ago`;
 }
 
@@ -52,10 +52,10 @@ export default function ExecutiveDashboard() {
   function formatTimeSince(timestamp: number): string {
     const diffMs = Date.now() - timestamp;
     const diffMins = Math.floor(diffMs / 60000);
-    if (diffMins < 1) return 'just now';
-    if (diffMins < 60) return `${diffMins}m ago`;
+    if (diffMins < 1) {return 'just now';}
+    if (diffMins < 60) {return `${diffMins}m ago`;}
     const diffHours = Math.floor(diffMins / 60);
-    if (diffHours < 24) return `${diffHours}h ago`;
+    if (diffHours < 24) {return `${diffHours}h ago`;}
     return `${Math.floor(diffHours / 24)}d ago`;
   }
 

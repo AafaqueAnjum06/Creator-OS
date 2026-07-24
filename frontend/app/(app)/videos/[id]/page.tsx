@@ -8,23 +8,23 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useMemo } from 'react';
 
+import { DataCard } from '@/components/ui/DataCard';
 import ThumbnailWithFallback from '@/components/ui/ThumbnailWithFallback';
 import { Badge } from '@/components/ui/badge';
-import { DataCard } from '@/components/ui/DataCard';
 import { useDashboardVideos } from '@/lib/hooks/useCreatorData';
 import { usePageView } from '@/lib/hooks/usePageView';
 
 function formatNumber(n: number): string {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(1)}K`;
+  if (n >= 1_000_000) {return `${(n / 1_000_000).toFixed(1)}M`;}
+  if (n >= 1_000) {return `${(n / 1_000).toFixed(1)}K`;}
   return n.toLocaleString();
 }
 
 function getPerformanceLabel(ratio: number): { label: string; color: string; icon: typeof TrendingUp } {
-  if (ratio > 1.5) return { label: 'Top Performer', color: 'text-emerald-600 bg-emerald-500/10 border-emerald-500/20', icon: TrendingUp };
-  if (ratio > 1.2) return { label: 'Above Average', color: 'text-blue-600 bg-blue-500/10 border-blue-500/20', icon: TrendingUp };
-  if (ratio > 0.8) return { label: 'Average', color: 'text-amber-600 bg-amber-500/10 border-amber-500/20', icon: Minus };
-  if (ratio > 0.5) return { label: 'Below Average', color: 'text-orange-600 bg-orange-500/10 border-orange-500/20', icon: TrendingDown };
+  if (ratio > 1.5) {return { label: 'Top Performer', color: 'text-emerald-600 bg-emerald-500/10 border-emerald-500/20', icon: TrendingUp };}
+  if (ratio > 1.2) {return { label: 'Above Average', color: 'text-blue-600 bg-blue-500/10 border-blue-500/20', icon: TrendingUp };}
+  if (ratio > 0.8) {return { label: 'Average', color: 'text-amber-600 bg-amber-500/10 border-amber-500/20', icon: Minus };}
+  if (ratio > 0.5) {return { label: 'Below Average', color: 'text-orange-600 bg-orange-500/10 border-orange-500/20', icon: TrendingDown };}
   return { label: 'Underperforming', color: 'text-red-600 bg-red-500/10 border-red-500/20', icon: TrendingDown };
 }
 
@@ -36,17 +36,17 @@ export default function VideoDetailPage() {
   const { data: videoData, isLoading, error } = useDashboardVideos({ page: 1, page_size: 50 });
 
   const video = useMemo(() => {
-    if (!videoData?.items) return null;
+    if (!videoData?.items) {return null;}
     return videoData.items.find((v) => v.id === videoId);
   }, [videoData, videoId]);
 
   const avgViews = useMemo(() => {
-    if (!videoData?.items || videoData.items.length === 0) return 0;
+    if (!videoData?.items || videoData.items.length === 0) {return 0;}
     return videoData.items.reduce((s, v) => s + (v.views || 0), 0) / videoData.items.length;
   }, [videoData]);
 
   const avgEngagementRate = useMemo(() => {
-    if (!videoData?.items || videoData.items.length === 0) return 0;
+    if (!videoData?.items || videoData.items.length === 0) {return 0;}
     const totalViews = videoData.items.reduce((s, v) => s + (v.views || 0), 0);
     const totalEngagement = videoData.items.reduce((s, v) => s + (v.likes || 0) + (v.comments || 0), 0);
     return totalViews > 0 ? (totalEngagement / totalViews) * 100 : 0;
@@ -90,12 +90,12 @@ export default function VideoDetailPage() {
     : null;
 
   const insights: string[] = [];
-  if (viewRatio > 1.3) insights.push('This video significantly outperforms your channel average.');
-  if (viewRatio < 0.7) insights.push('This video is underperforming compared to your channel average.');
-  if (engagementRate > avgEngagementRate * 1.2) insights.push('High engagement rate — viewers are actively interacting with this content.');
-  if (engagementRate < avgEngagementRate * 0.7) insights.push('Low engagement rate — consider a stronger call to action.');
-  if (daysSincePublished && daysSincePublished < 7) insights.push('Recently published — performance may still be stabilizing.');
-  if (video.likes > 0 && video.comments > 0 && (video.comments / video.likes) > 0.3) insights.push('Strong comment-to-like ratio — this video is driving discussion.');
+  if (viewRatio > 1.3) {insights.push('This video significantly outperforms your channel average.');}
+  if (viewRatio < 0.7) {insights.push('This video is underperforming compared to your channel average.');}
+  if (engagementRate > avgEngagementRate * 1.2) {insights.push('High engagement rate — viewers are actively interacting with this content.');}
+  if (engagementRate < avgEngagementRate * 0.7) {insights.push('Low engagement rate — consider a stronger call to action.');}
+  if (daysSincePublished && daysSincePublished < 7) {insights.push('Recently published — performance may still be stabilizing.');}
+  if (video.likes > 0 && video.comments > 0 && (video.comments / video.likes) > 0.3) {insights.push('Strong comment-to-like ratio — this video is driving discussion.');}
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">

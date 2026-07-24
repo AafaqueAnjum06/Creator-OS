@@ -1,9 +1,10 @@
-import pytest
-from datetime import datetime, timezone
 from unittest.mock import Mock, patch
 
-from app.services.intelligence_v2.pipeline_orchestrator_v2_service import PipelineOrchestratorV2Service
-from app.services.intelligence_v2.pipeline_orchestrator_v2_service import STAGE_DEPENDENCIES, PIPELINE_STAGES
+from app.services.intelligence_v2.pipeline_orchestrator_v2_service import (
+    PIPELINE_STAGES,
+    STAGE_DEPENDENCIES,
+    PipelineOrchestratorV2Service,
+)
 
 
 class TestPipelineOrchestratorV2Service:
@@ -19,10 +20,9 @@ class TestPipelineOrchestratorV2Service:
     @patch("app.services.intelligence_v2.pipeline_orchestrator_v2_service.CreatorDNAV2Service.compute_dna")
     @patch("app.services.intelligence_v2.pipeline_orchestrator_v2_service.KnowledgeGraphV2Service.build_and_sync")
     @patch("app.services.intelligence_v2.pipeline_orchestrator_v2_service.DecisionEngineV2Service.compute_all_scores")
-    @patch("app.services.intelligence_v2.pipeline_orchestrator_v2_service.ValidationFrameworkService.validate_all")
     @patch("app.services.intelligence_v2.pipeline_orchestrator_v2_service.ExecutiveIntelligenceV2Service.get_executive_intelligence")
     def test_run_full_pipeline_success(
-        self, mock_exec, mock_val, mock_scores, mock_graph, mock_dna, mock_features,
+        self, mock_exec, mock_scores, mock_graph, mock_dna, mock_features,
         mock_stage_failed, mock_stage_complete, mock_complete_exec, mock_start_exec,
         mock_channels, mock_experiments, mock_expired,
     ):
@@ -31,7 +31,6 @@ class TestPipelineOrchestratorV2Service:
         mock_dna.return_value = {"communication": {"clarity": {"score": 0.7}}}
         mock_graph.return_value = {"nodes_created": 5, "relationships_created": 8}
         mock_scores.return_value = {"topic_opportunity": {"score": 0.6}}
-        mock_val.return_value = {"passed": True, "checks": {}}
         mock_exec.return_value = {"error": False, "data": {}}
         mock_channels.return_value = []
         mock_experiments.return_value = []
@@ -118,25 +117,25 @@ class TestPipelineOrchestratorV2Service:
                     mock_kg.return_value = {"nodes_created": 0}
                     with patch("app.services.intelligence_v2.pipeline_orchestrator_v2_service.DecisionEngineV2Service.compute_all_scores") as mock_scores:
                         mock_scores.return_value = {}
-                        with patch("app.services.intelligence_v2.pipeline_orchestrator_v2_service.ValidationFrameworkService.validate_all") as mock_val:
-                            mock_val.return_value = {"passed": True}
-                            with patch("app.services.intelligence_v2.pipeline_orchestrator_v2_service.ExecutiveIntelligenceV2Service.get_executive_intelligence") as mock_exec:
-                                mock_exec.return_value = {"error": False}
+                        with patch("app.services.intelligence_v2.pipeline_orchestrator_v2_service.ExecutiveIntelligenceV2Service.get_executive_intelligence") as mock_exec:
+                            mock_exec.return_value = {"error": False}
 
-                                result = PipelineOrchestratorV2Service.run_full_pipeline(
-                                    db=db, creator_id=sample_user.id,
-                                )
-                                assert result["completed"] is True
-                                assert result["all_pass"] is True
-                                assert result["execution_id"] > 0
+                            result = PipelineOrchestratorV2Service.run_full_pipeline(
+                                db=db, creator_id=sample_user.id,
+                            )
+                            assert result["completed"] is True
+                            assert result["all_pass"] is True
+                            assert result["execution_id"] > 0
 
-                                from app.models.pipeline_execution import PipelineExecution
-                                record = db.query(PipelineExecution).filter(
-                                    PipelineExecution.id == result["execution_id"],
-                                ).first()
-                                assert record is not None
-                                assert record.status == "completed"
-                                assert record.overall_success is True
+                            from app.models.pipeline_execution import (
+                                PipelineExecution,
+                            )
+                            record = db.query(PipelineExecution).filter(
+                                PipelineExecution.id == result["execution_id"],
+                            ).first()
+                            assert record is not None
+                            assert record.status == "completed"
+                            assert record.overall_success is True
 
     def test_run_full_pipeline_creates_rollback_on_failure(self, db, sample_user):
         with patch("app.services.intelligence_v2.pipeline_orchestrator_v2_service.FeatureExtractionEngineV2.extract_all") as mock_fe:
