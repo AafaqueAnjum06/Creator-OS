@@ -1,0 +1,76 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - "app/**"
+      - "tests/**"
+      - "requirements.txt"
+      - "alembic/**"
+      - "alembic.ini"
+      - ".github/workflows/backend.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "tests/**"
+      - "requirements.txt"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: creator_analytics_test
+          POSTGRES_USER: creator
+          POSTGRES_PASSWORD: creator_secret
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest pytest-cov ruff
+
+      - name: Run linting
+        run: |
+          ruff check app/ tests/
+
+      - name: Run migrations check
+        env:
+          DATABASE_URL: postgresql+psycopg2://creator:creator_secret@localhost:5432/creator_analytics_test
+          JWT_SECRET_KEY: ci-test-jwt-secret
+          GOOGLE_CLIENT_ID: ci-test-client-id
+          GOOGLE_CLIENT_SECRET: ci-test-client-secret
+        run: |
+          alembic upgrade head
+
+      - name: Run tests
+        env:
+          DATABASE_URL: postgresql+psycopg2://creator:creator_secret@localhost:5432/creator_analytics_test
+          JWT_SECRET_KEY: ci-test-jwt-secret
+          GOOGLE_CLIENT_ID: ci-test-client-id
+          GOOGLE_CLIENT_SECRET: ci-test-client-secret
+          FRONTEND_URL: http://localhost:3000
+          BACKEND_URL: http://localhost:8000
+        run: |
+          pytest --cov=app --cov-report=term-missing --cov-fail-under=80 -v

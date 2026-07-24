@@ -1,0 +1,677 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "D:\\creator-analytics-assistant-v2\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--project=chromium",
+      "-g",
+      "loading indicator appears during data fetch",
+      "--workers=1",
+      "--retries=1",
+      "--timeout=30000",
+      "-x"
+    ],
+    "configFile": "D:\\creator-analytics-assistant-v2\\playwright.config.ts",
+    "rootDir": "D:/creator-analytics-assistant-v2/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": true,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 1,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/creator-analytics-assistant-v2/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "setup",
+        "name": "setup",
+        "testDir": "D:/creator-analytics-assistant-v2/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/global\\.setup\\.ts/"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "D:/creator-analytics-assistant-v2/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "auth",
+        "name": "auth",
+        "testDir": "D:/creator-analytics-assistant-v2/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/auth/**"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "D:/creator-analytics-assistant-v2/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "dashboard",
+        "name": "dashboard",
+        "testDir": "D:/creator-analytics-assistant-v2/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/dashboard/**"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "D:/creator-analytics-assistant-v2/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "videos",
+        "name": "videos",
+        "testDir": "D:/creator-analytics-assistant-v2/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/videos/**"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "D:/creator-analytics-assistant-v2/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "growth",
+        "name": "growth",
+        "testDir": "D:/creator-analytics-assistant-v2/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/growth/**"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "D:/creator-analytics-assistant-v2/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "creator-brain",
+        "name": "creator-brain",
+        "testDir": "D:/creator-analytics-assistant-v2/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/creator-brain/**"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "D:/creator-analytics-assistant-v2/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "ideas",
+        "name": "ideas",
+        "testDir": "D:/creator-analytics-assistant-v2/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/ideas/**"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "D:/creator-analytics-assistant-v2/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "settings",
+        "name": "settings",
+        "testDir": "D:/creator-analytics-assistant-v2/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/settings/**"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "D:/creator-analytics-assistant-v2/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "onboarding",
+        "name": "onboarding",
+        "testDir": "D:/creator-analytics-assistant-v2/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/onboarding/**"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "D:/creator-analytics-assistant-v2/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "sync",
+        "name": "sync",
+        "testDir": "D:/creator-analytics-assistant-v2/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/sync/**"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "D:/creator-analytics-assistant-v2/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "assistant",
+        "name": "assistant",
+        "testDir": "D:/creator-analytics-assistant-v2/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/assistant/**"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "D:/creator-analytics-assistant-v2/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "accessibility",
+        "name": "accessibility",
+        "testDir": "D:/creator-analytics-assistant-v2/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/accessibility/**"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "D:/creator-analytics-assistant-v2/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "visual-regression",
+        "name": "visual-regression",
+        "testDir": "D:/creator-analytics-assistant-v2/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/visual-regression/**"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "D:/creator-analytics-assistant-v2/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "mobile-chrome",
+        "name": "mobile-chrome",
+        "testDir": "D:/creator-analytics-assistant-v2/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/mobile/**"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "D:/creator-analytics-assistant-v2/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "mobile-safari",
+        "name": "mobile-safari",
+        "testDir": "D:/creator-analytics-assistant-v2/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/mobile/**"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "D:/creator-analytics-assistant-v2/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "tablet",
+        "name": "tablet",
+        "testDir": "D:/creator-analytics-assistant-v2/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/mobile/**"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "D:/creator-analytics-assistant-v2/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "network",
+        "name": "network",
+        "testDir": "D:/creator-analytics-assistant-v2/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/network/**"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "D:/creator-analytics-assistant-v2/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "performance",
+        "name": "performance",
+        "testDir": "D:/creator-analytics-assistant-v2/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/performance/**"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "D:/creator-analytics-assistant-v2/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "security",
+        "name": "security",
+        "testDir": "D:/creator-analytics-assistant-v2/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/security/**"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "D:/creator-analytics-assistant-v2/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "dark-mode",
+        "name": "dark-mode",
+        "testDir": "D:/creator-analytics-assistant-v2/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/dark-mode/**"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "D:/creator-analytics-assistant-v2/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "D:/creator-analytics-assistant-v2/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.spec.ts"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "D:/creator-analytics-assistant-v2/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "firefox",
+        "name": "firefox",
+        "testDir": "D:/creator-analytics-assistant-v2/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/auth/**"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "D:/creator-analytics-assistant-v2/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit",
+        "name": "webkit",
+        "testDir": "D:/creator-analytics-assistant-v2/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/auth/**"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "html",
+        {
+          "outputFolder": "e2e/reports/html"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "e2e/reports/junit/results.xml"
+        }
+      ],
+      [
+        "json",
+        {
+          "outputFile": "e2e/reports/json/results.json"
+        }
+      ],
+      [
+        "list",
+        null
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.61.1",
+    "workers": 1,
+    "webServer": {
+      "command": "npm run dev",
+      "url": "http://localhost:3000",
+      "reuseExistingServer": true,
+      "cwd": "./frontend",
+      "timeout": 120000
+    }
+  },
+  "suites": [
+    {
+      "title": "global.setup.ts",
+      "file": "global.setup.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "global setup",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "setup",
+              "projectName": "setup",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "==================================\n"
+                    },
+                    {
+                      "text": "  E2E Test Global Setup\n"
+                    },
+                    {
+                      "text": "==================================\n"
+                    },
+                    {
+                      "text": "  TEST_MODE:        true\n"
+                    },
+                    {
+                      "text": "  LLM_CACHE_ENABLED: false\n"
+                    },
+                    {
+                      "text": "  LLM_PROVIDER:     test\n"
+                    },
+                    {
+                      "text": "  LOG_LEVEL:        debug\n"
+                    },
+                    {
+                      "text": "  BASE_URL:         http://localhost:3000\n"
+                    },
+                    {
+                      "text": "==================================\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-07-04T02:25:11.434Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e4eb4d1272d956fb120f-70d459d566f6f915c71b",
+          "file": "global.setup.ts",
+          "line": 5,
+          "column": 6
+        }
+      ]
+    },
+    {
+      "title": "growth\\growth.spec.ts",
+      "file": "growth/growth.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Growth Page",
+          "file": "growth/growth.spec.ts",
+          "line": 5,
+          "column": 6,
+          "specs": [
+            {
+              "title": "loading indicator appears during data fetch",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 17640,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).not.\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('[data-testid=\"loading\"]').first()\nExpected: not visible\nReceived: visible\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"not toBeVisible\" with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for locator('[data-testid=\"loading\"]').first()\u001b[22m\n\u001b[2m    33 × locator resolved to <div data-testid=\"loading\" class=\"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4\">…</div>\u001b[22m\n\u001b[2m       - unexpected value \"visible\"\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).not.\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('[data-testid=\"loading\"]').first()\nExpected: not visible\nReceived: visible\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"not toBeVisible\" with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for locator('[data-testid=\"loading\"]').first()\u001b[22m\n\u001b[2m    33 × locator resolved to <div data-testid=\"loading\" class=\"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4\">…</div>\u001b[22m\n\u001b[2m       - unexpected value \"visible\"\u001b[22m\n\n    at D:\\creator-analytics-assistant-v2\\e2e\\growth\\growth.spec.ts:54:51",
+                        "location": {
+                          "file": "D:\\creator-analytics-assistant-v2\\e2e\\growth\\growth.spec.ts",
+                          "column": 51,
+                          "line": 54
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 52 |\u001b[39m     fulfillRoute\u001b[33m!\u001b[39m()\u001b[33m;\u001b[39m\n \u001b[90m 53 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mwaitForResponse(\u001b[35m/\\/dashboard\\/growth\\/analytics/\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 54 |\u001b[39m     \u001b[36mawait\u001b[39m expect(growthPage\u001b[33m.\u001b[39mloadingIndicator)\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                   \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 55 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 56 |\u001b[39m\n \u001b[90m 57 |\u001b[39m   test(\u001b[32m'trend indicator shows correct direction'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ growthPage }) \u001b[33m=>\u001b[39m {\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\creator-analytics-assistant-v2\\e2e\\growth\\growth.spec.ts",
+                            "column": 51,
+                            "line": 54
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).not.\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('[data-testid=\"loading\"]').first()\nExpected: not visible\nReceived: visible\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"not toBeVisible\" with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for locator('[data-testid=\"loading\"]').first()\u001b[22m\n\u001b[2m    33 × locator resolved to <div data-testid=\"loading\" class=\"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4\">…</div>\u001b[22m\n\u001b[2m       - unexpected value \"visible\"\u001b[22m\n\n\n  52 |     fulfillRoute!();\n  53 |     await page.waitForResponse(/\\/dashboard\\/growth\\/analytics/);\n> 54 |     await expect(growthPage.loadingIndicator).not.toBeVisible();\n     |                                                   ^\n  55 |   });\n  56 |\n  57 |   test('trend indicator shows correct direction', async ({ growthPage }) => {\n    at D:\\creator-analytics-assistant-v2\\e2e\\growth\\growth.spec.ts:54:51"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-04T02:25:12.003Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\creator-analytics-assistant-v2\\test-results\\growth-growth-Growth-Page--ef22d-r-appears-during-data-fetch-chromium\\test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "D:\\creator-analytics-assistant-v2\\test-results\\growth-growth-Growth-Page--ef22d-r-appears-during-data-fetch-chromium\\video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\creator-analytics-assistant-v2\\test-results\\growth-growth-Growth-Page--ef22d-r-appears-during-data-fetch-chromium\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\creator-analytics-assistant-v2\\e2e\\growth\\growth.spec.ts",
+                        "column": 51,
+                        "line": 54
+                      }
+                    },
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 18432,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).not.\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('[data-testid=\"loading\"]').first()\nExpected: not visible\nReceived: visible\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"not toBeVisible\" with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for locator('[data-testid=\"loading\"]').first()\u001b[22m\n\u001b[2m    33 × locator resolved to <div data-testid=\"loading\" class=\"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4\">…</div>\u001b[22m\n\u001b[2m       - unexpected value \"visible\"\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).not.\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('[data-testid=\"loading\"]').first()\nExpected: not visible\nReceived: visible\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"not toBeVisible\" with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for locator('[data-testid=\"loading\"]').first()\u001b[22m\n\u001b[2m    33 × locator resolved to <div data-testid=\"loading\" class=\"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4\">…</div>\u001b[22m\n\u001b[2m       - unexpected value \"visible\"\u001b[22m\n\n    at D:\\creator-analytics-assistant-v2\\e2e\\growth\\growth.spec.ts:54:51",
+                        "location": {
+                          "file": "D:\\creator-analytics-assistant-v2\\e2e\\growth\\growth.spec.ts",
+                          "column": 51,
+                          "line": 54
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 52 |\u001b[39m     fulfillRoute\u001b[33m!\u001b[39m()\u001b[33m;\u001b[39m\n \u001b[90m 53 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mwaitForResponse(\u001b[35m/\\/dashboard\\/growth\\/analytics/\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 54 |\u001b[39m     \u001b[36mawait\u001b[39m expect(growthPage\u001b[33m.\u001b[39mloadingIndicator)\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                   \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 55 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 56 |\u001b[39m\n \u001b[90m 57 |\u001b[39m   test(\u001b[32m'trend indicator shows correct direction'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ growthPage }) \u001b[33m=>\u001b[39m {\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\creator-analytics-assistant-v2\\e2e\\growth\\growth.spec.ts",
+                            "column": 51,
+                            "line": 54
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).not.\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('[data-testid=\"loading\"]').first()\nExpected: not visible\nReceived: visible\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"not toBeVisible\" with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for locator('[data-testid=\"loading\"]').first()\u001b[22m\n\u001b[2m    33 × locator resolved to <div data-testid=\"loading\" class=\"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4\">…</div>\u001b[22m\n\u001b[2m       - unexpected value \"visible\"\u001b[22m\n\n\n  52 |     fulfillRoute!();\n  53 |     await page.waitForResponse(/\\/dashboard\\/growth\\/analytics/);\n> 54 |     await expect(growthPage.loadingIndicator).not.toBeVisible();\n     |                                                   ^\n  55 |   });\n  56 |\n  57 |   test('trend indicator shows correct direction', async ({ growthPage }) => {\n    at D:\\creator-analytics-assistant-v2\\e2e\\growth\\growth.spec.ts:54:51"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 1,
+                      "startTime": "2026-07-04T02:25:30.452Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\creator-analytics-assistant-v2\\test-results\\growth-growth-Growth-Page--ef22d-r-appears-during-data-fetch-chromium-retry1\\test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "D:\\creator-analytics-assistant-v2\\test-results\\growth-growth-Growth-Page--ef22d-r-appears-during-data-fetch-chromium-retry1\\video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\creator-analytics-assistant-v2\\test-results\\growth-growth-Growth-Page--ef22d-r-appears-during-data-fetch-chromium-retry1\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\creator-analytics-assistant-v2\\test-results\\growth-growth-Growth-Page--ef22d-r-appears-during-data-fetch-chromium-retry1\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\creator-analytics-assistant-v2\\e2e\\growth\\growth.spec.ts",
+                        "column": 51,
+                        "line": 54
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "02faf1b3f3dbb489458d-27f50e384e6eb42da792",
+              "file": "growth/growth.spec.ts",
+              "line": 43,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "message": "\u001b[31mTesting stopped early after 1 maximum allowed failures.\u001b[39m"
+    }
+  ],
+  "stats": {
+    "startTime": "2026-07-04T02:25:04.404Z",
+    "duration": 45354.210999999996,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

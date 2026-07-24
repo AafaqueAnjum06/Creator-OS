@@ -75,3 +75,19 @@ class BatchInfo(BaseModel):
 class AnalysisHistoryResponse(BaseModel):
     insight_batches: list[BatchInfo] = []
     rec_batches: list[BatchInfo] = []
+
+
+class AnalysisRunItem(BaseModel):
+    id: int
+    provider: str
+    model: str
+    analysis_type: str
+    videos_analyzed: int
+    insights_count: int
+    recommendations_count: int
+    summary: str | None = None
+    created_at: datetime
+
+
+class AnalysisHistoryListResponse(BaseModel):
+    runs: list[AnalysisRunItem] = []

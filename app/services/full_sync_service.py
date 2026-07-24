@@ -13,20 +13,9 @@ from app.services.google_token_service import (
     GoogleTokenService
 )
 
-from app.services.youtube_service import (
-    YouTubeService
-)
-
-from app.services.channel_service import (
-    ChannelService
-)
-
-from app.services.video_sync_service import (
-    VideoSyncService
-)
-
-from app.services.sync_service import (
-    SyncService
+from app.services.sync_pipeline import (
+    execute_sync_pipeline,
+    finalize_sync_pipeline,
 )
 
 from app.tasks.creator_analysis_task import (
@@ -44,83 +33,52 @@ class FullSyncService:
         logger.info("Sync start for user_id=%d", user_id)
 
         try:
-            refresh_token = (
-                UserRepository.get_refresh_token(
-                    db,
-                    user_id
-                )
-            )
+            existing_channels = ChannelRepository.get_all_by_user_id(db, user_id)
+            demo_channels = [c for c in existing_channels if c.is_demo]
+            non_demo_channels = [c for c in existing_channels if not c.is_demo]
 
-            if not refresh_token:
-                raise Exception(
-                    "No refresh token found"
-                )
-
-            access_token = (
-                GoogleTokenService.refresh_access_token(
-                    refresh_token
-                )
-            )
-
-            channel_response = (
-                YouTubeService.get_my_channel(
-                    access_token
-                )
-            )
-
-            if not channel_response["items"]:
-                raise Exception(
-                    "No YouTube channel found"
-                )
-
-            total_videos_created = 0
             synced_channels = []
+            synced_channel_objects = []
+            total_videos_created = 0
+            analytics_synced = 0
 
-            for channel_data in channel_response["items"]:
-
-                channel = (
-                    ChannelService.get_or_create_channel(
-                        db=db,
-                        user_id=user_id,
-                        channel_data=channel_data
+            if non_demo_channels or not existing_channels:
+                refresh_token = (
+                    UserRepository.get_refresh_token(
+                        db,
+                        user_id
                     )
                 )
 
-                playlist_id = (
-                    YouTubeService.get_uploads_playlist_id(
-                        access_token
+                if not refresh_token:
+                    raise Exception(
+                        "No refresh token found"
+                    )
+
+                access_token = (
+                    GoogleTokenService.refresh_access_token(
+                        refresh_token
                     )
                 )
 
-                all_videos = (
-                    YouTubeService.get_all_videos_from_playlist(
-                        access_token,
-                        playlist_id
-                    )
+                pipeline_result = execute_sync_pipeline(
+                    db, user_id, access_token,
                 )
 
-                videos_created = (
-                    VideoSyncService.sync_videos(
-                        db=db,
-                        channel=channel,
-                        youtube_items=all_videos
-                    )
-                )
+                synced_channels = pipeline_result["channels"]
+                synced_channel_objects = pipeline_result["channel_objects"]
+                total_videos_created = pipeline_result["videos_created"]
+                analytics_synced = pipeline_result["analytics_synced"]
 
+            for channel in demo_channels:
                 channel.last_synced_at = datetime.now(timezone.utc)
                 db.flush()
-
-                total_videos_created += videos_created
                 synced_channels.append(channel.title)
+                synced_channel_objects.append(channel)
 
-            analytics_synced = (
-                SyncService.sync_analytics(
-                    db=db,
-                    user_id=user_id
-                )
+            finalize_sync_pipeline(
+                db, synced_channel_objects, user_id,
             )
-
-            db.commit()
 
             try:
                 CreatorAnalysisTask.run_for_user(

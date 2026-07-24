@@ -1,0 +1,119 @@
+<testsuites id="" name="" tests="2" failures="1" skipped="0" errors="0" time="45.35421099999999">
+<testsuite name="global.setup.ts" timestamp="2026-07-04T02:25:10.961Z" hostname="setup" tests="1" failures="0" skipped="0" time="0.003" errors="0">
+<testcase name="global setup" classname="global.setup.ts" time="0.003">
+<system-out>
+<![CDATA[==================================
+  E2E Test Global Setup
+==================================
+  TEST_MODE:        true
+  LLM_CACHE_ENABLED: false
+  LLM_PROVIDER:     test
+  LOG_LEVEL:        debug
+  BASE_URL:         http://localhost:3000
+==================================
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="growth\growth.spec.ts" timestamp="2026-07-04T02:25:10.961Z" hostname="chromium" tests="1" failures="1" skipped="0" time="36.072" errors="0">
+<testcase name="Growth Page › loading indicator appears during data fetch" classname="growth\growth.spec.ts" time="36.072">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\..\..\test-results\growth-growth-Growth-Page--ef22d-r-appears-during-data-fetch-chromium\test-failed-1.png]]
+
+[[ATTACHMENT|..\..\..\test-results\growth-growth-Growth-Page--ef22d-r-appears-during-data-fetch-chromium\video.webm]]
+
+[[ATTACHMENT|..\..\..\test-results\growth-growth-Growth-Page--ef22d-r-appears-during-data-fetch-chromium\error-context.md]]
+
+[[ATTACHMENT|..\..\..\test-results\growth-growth-Growth-Page--ef22d-r-appears-during-data-fetch-chromium-retry1\test-failed-1.png]]
+
+[[ATTACHMENT|..\..\..\test-results\growth-growth-Growth-Page--ef22d-r-appears-during-data-fetch-chromium-retry1\video.webm]]
+
+[[ATTACHMENT|..\..\..\test-results\growth-growth-Growth-Page--ef22d-r-appears-during-data-fetch-chromium-retry1\error-context.md]]
+
+[[ATTACHMENT|..\..\..\test-results\growth-growth-Growth-Page--ef22d-r-appears-during-data-fetch-chromium-retry1\trace.zip]]
+]]>
+</system-out>
+<failure message="expect(locator).not.toBeVisible() failed" type="expect.not.toBeVisible">
+<![CDATA[  [chromium] › growth\growth.spec.ts:43:7 › Growth Page › loading indicator appears during data fetch 
+
+    Error: expect(locator).not.toBeVisible() failed
+
+    Locator:  locator('[data-testid="loading"]').first()
+    Expected: not visible
+    Received: visible
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "not toBeVisible" with timeout 15000ms
+      - waiting for locator('[data-testid="loading"]').first()
+        33 × locator resolved to <div data-testid="loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">…</div>
+           - unexpected value "visible"
+
+
+      52 |     fulfillRoute!();
+      53 |     await page.waitForResponse(/\/dashboard\/growth\/analytics/);
+    > 54 |     await expect(growthPage.loadingIndicator).not.toBeVisible();
+         |                                                   ^
+      55 |   });
+      56 |
+      57 |   test('trend indicator shows correct direction', async ({ growthPage }) => {
+        at D:\creator-analytics-assistant-v2\e2e\growth\growth.spec.ts:54:51
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\test-results\growth-growth-Growth-Page--ef22d-r-appears-during-data-fetch-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    ..\test-results\growth-growth-Growth-Page--ef22d-r-appears-during-data-fetch-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\test-results\growth-growth-Growth-Page--ef22d-r-appears-during-data-fetch-chromium\error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: expect(locator).not.toBeVisible() failed
+
+    Locator:  locator('[data-testid="loading"]').first()
+    Expected: not visible
+    Received: visible
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "not toBeVisible" with timeout 15000ms
+      - waiting for locator('[data-testid="loading"]').first()
+        33 × locator resolved to <div data-testid="loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">…</div>
+           - unexpected value "visible"
+
+
+      52 |     fulfillRoute!();
+      53 |     await page.waitForResponse(/\/dashboard\/growth\/analytics/);
+    > 54 |     await expect(growthPage.loadingIndicator).not.toBeVisible();
+         |                                                   ^
+      55 |   });
+      56 |
+      57 |   test('trend indicator shows correct direction', async ({ growthPage }) => {
+        at D:\creator-analytics-assistant-v2\e2e\growth\growth.spec.ts:54:51
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\test-results\growth-growth-Growth-Page--ef22d-r-appears-during-data-fetch-chromium-retry1\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    ..\test-results\growth-growth-Growth-Page--ef22d-r-appears-during-data-fetch-chromium-retry1\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\test-results\growth-growth-Growth-Page--ef22d-r-appears-during-data-fetch-chromium-retry1\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\test-results\growth-growth-Growth-Page--ef22d-r-appears-during-data-fetch-chromium-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\test-results\growth-growth-Growth-Page--ef22d-r-appears-during-data-fetch-chromium-retry1\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+</testsuite>
+</testsuites>

@@ -1,6 +1,8 @@
 from sqlalchemy.orm import Session
 
+from app.core.logger import logger
 from app.models.user import User
+from app.utils.encryption import encrypt_token, decrypt_token
 
 
 class UserRepository:
@@ -54,7 +56,7 @@ class UserRepository:
             email=email,
             name=name,
             picture=picture,
-            google_refresh_token=refresh_token
+            google_refresh_token=encrypt_token(refresh_token) if refresh_token else None,
         )
 
         db.add(user)
@@ -70,7 +72,7 @@ class UserRepository:
         refresh_token: str
     ):
 
-        user.google_refresh_token = refresh_token
+        user.google_refresh_token = encrypt_token(refresh_token)
 
         db.flush()
         db.refresh(user)
@@ -92,8 +94,29 @@ class UserRepository:
         if not user:
             return None
 
-        return user.google_refresh_token
+        raw = user.google_refresh_token
+        if not raw:
+            return None
+
+        try:
+            return decrypt_token(raw)
+        except Exception:
+            logger.warning(
+                "Failed to decrypt Google refresh token for user_id=%s",
+                user_id,
+            )
+            return None
     
+    @staticmethod
+    def clear_refresh_token(
+        db: Session,
+        user_id: int
+    ) -> None:
+        user = db.query(User).filter(User.id == user_id).first()
+        if user:
+            user.google_refresh_token = None
+            db.flush()
+
     @staticmethod
     def get_all(
         db: Session

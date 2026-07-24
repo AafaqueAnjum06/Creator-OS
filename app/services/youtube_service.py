@@ -32,16 +32,18 @@ class YouTubeService:
             access_token
         )
 
-        response = (
-            youtube.channels()
-            .list(
-                part="snippet,statistics",
-                mine=True
+        try:
+            response = (
+                youtube.channels()
+                .list(
+                    part="snippet,statistics",
+                    mine=True
+                )
+                .execute()
             )
-            .execute()
-        )
-
-        return response
+            return response
+        finally:
+            youtube.close()
     
     @staticmethod
     @retry_with_backoff(
@@ -49,28 +51,42 @@ class YouTubeService:
         exceptions=(HttpError, Exception)
     )
     def get_uploads_playlist_id(
-        access_token: str
+        access_token: str,
+        channel_id: str | None = None,
     ):
 
         youtube = YouTubeService.build_client(
             access_token
         )
 
-        response = (
-            youtube.channels()
-            .list(
-                part="contentDetails",
-                mine=True
-            )
-        .execute()
-        )
+        try:
+            if channel_id:
+                response = (
+                    youtube.channels()
+                    .list(
+                        part="contentDetails",
+                        id=channel_id,
+                    )
+                    .execute()
+                )
+            else:
+                response = (
+                    youtube.channels()
+                    .list(
+                        part="contentDetails",
+                        mine=True,
+                    )
+                    .execute()
+                )
 
-        return (
-            response["items"][0]
-            ["contentDetails"]
-            ["relatedPlaylists"]
-            ["uploads"]
-        )
+            return (
+                response["items"][0]
+                ["contentDetails"]
+                ["relatedPlaylists"]
+                ["uploads"]
+            )
+        finally:
+            youtube.close()
     
     @staticmethod
     @retry_with_backoff(
@@ -91,16 +107,18 @@ class YouTubeService:
             access_token
         )
 
-        request = youtube.playlistItems().list(
-            part="snippet",
-            playlistId=playlist_id,
-            maxResults=50,
-            pageToken=page_token
-        )
+        try:
+            request = youtube.playlistItems().list(
+                part="snippet",
+                playlistId=playlist_id,
+                maxResults=50,
+                pageToken=page_token
+            )
 
-        response = request.execute()
-
-        return response
+            response = request.execute()
+            return response
+        finally:
+            youtube.close()
 
     @staticmethod
     def get_all_videos_from_playlist(
@@ -160,16 +178,18 @@ class YouTubeService:
             access_token
         )
 
-        response = (
-            youtube.videos()
-            .list(
-                part="statistics,contentDetails",
-                id=",".join(video_ids)
+        try:
+            response = (
+                youtube.videos()
+                .list(
+                    part="statistics,contentDetails",
+                    id=",".join(video_ids)
+                )
+                .execute()
             )
-            .execute()
-        )
-
-        return response
+            return response
+        finally:
+            youtube.close()
 
     @staticmethod
     def get_all_video_statistics(

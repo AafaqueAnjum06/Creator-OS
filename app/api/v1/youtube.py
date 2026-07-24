@@ -9,8 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_db
 from app.api.dependencies import get_current_user
-
-from app.models.user import User
+from app.schemas.user import CurrentUser
 
 from app.repositories.user_repository import UserRepository
 from app.repositories.channel_repository import ChannelRepository
@@ -28,11 +27,19 @@ from app.services.sync_service import (
     SyncService
 )
 
+from app.services.consistency_service import (
+    ConsistencyService
+)
+
+from app.services.historical_snapshot_service import (
+    HistoricalSnapshotService,
+)
+
 from app.schemas.common import SuccessResponse
 from app.schemas.youtube import ConnectChannelData, SyncVideosData, SyncAnalyticsData
 
 from app.core.logger import logger
-
+from app.services.full_sync_service import FullSyncService
 router = APIRouter(
     prefix="/youtube",
     tags=["YouTube"]
@@ -41,7 +48,7 @@ router = APIRouter(
 
 @router.get("/connect", response_model=SuccessResponse[ConnectChannelData])
 def connect_youtube(
-    current_user: User = Depends(get_current_user),
+    current_user: CurrentUser = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
 
@@ -49,6 +56,16 @@ def connect_youtube(
         db,
         current_user.id
     )
+
+    if not refresh_token:
+        logger.warning(
+            "No refresh token for user_id=%s on YouTube connect",
+            current_user.id,
+        )
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication required: refresh token unavailable",
+        )
 
     access_token = (
         GoogleTokenService.refresh_access_token(
@@ -74,6 +91,13 @@ def connect_youtube(
 
     db.commit()
 
+    db.flush()
+
+    HistoricalSnapshotService.initialize_for_user(
+        db, current_user.id,
+    )
+    db.commit()
+
     return {
         "success": True,
         "data": {
@@ -84,9 +108,42 @@ def connect_youtube(
         }
     }
 
+
+@router.post("/disconnect")
+def disconnect_youtube(
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+
+    channels = ChannelRepository.get_all_by_user_id(db, current_user.id)
+
+    for ch in channels:
+        ChannelRepository.delete(db, ch)
+
+    UserRepository.clear_refresh_token(db, current_user.id)
+
+    db.commit()
+
+    db.flush()
+    db.commit()
+
+    logger.info(
+        "YouTube disconnect: user_id=%d, channels_disconnected=%d",
+        current_user.id, len(channels),
+    )
+
+    return {
+        "success": True,
+        "data": {
+            "disconnected": True,
+            "channels_disconnected": len(channels),
+        },
+    }
+
+
 @router.get("/sync-videos", response_model=SuccessResponse[SyncVideosData])
 def sync_videos(
-    current_user: User = Depends(get_current_user),
+    current_user: CurrentUser = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
 
@@ -94,6 +151,16 @@ def sync_videos(
         db,
         current_user.id
     )
+
+    if not refresh_token:
+        logger.warning(
+            "No refresh token for user_id=%s on video sync",
+            current_user.id,
+        )
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication required: refresh token unavailable",
+        )
 
     access_token = (
         GoogleTokenService.refresh_access_token(
@@ -136,7 +203,11 @@ def sync_videos(
     )
 
     channel.last_synced_at = datetime.now(timezone.utc)
+
+    ConsistencyService.reconcile_channel_video_count(db, channel)
     db.commit()
+
+    db.flush()
 
     logger.info(
         "Video sync endpoint: user_id=%d, "
@@ -153,7 +224,7 @@ def sync_videos(
 
 @router.get("/sync-analytics", response_model=SuccessResponse[SyncAnalyticsData])
 def sync_analytics(
-    current_user: User = Depends(
+    current_user: CurrentUser = Depends(
         get_current_user
     ),
     db: Session = Depends(get_db)
@@ -175,6 +246,8 @@ def sync_analytics(
         channel.last_synced_at = datetime.now(timezone.utc)
         db.commit()
 
+    db.flush()
+
     logger.info(
         "Analytics sync endpoint: user_id=%d, "
         "videos_synced=%d",
@@ -186,4 +259,21 @@ def sync_analytics(
         "data": {
             "videos_synced": synced_count
         }
+    }
+
+@router.post("/sync-full")
+def sync_full(
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    logger.info("Starting full sync for user_id=%d", current_user.id)
+    result = FullSyncService.sync_user(
+        db=db,
+        user_id=current_user.id,
+    )
+    db.commit()
+
+    return {
+        "success": True,
+        "data": result,
     }

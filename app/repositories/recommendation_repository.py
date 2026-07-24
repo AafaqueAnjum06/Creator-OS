@@ -1,11 +1,41 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
+from sqlalchemy import and_
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
+from app.core.logger import logger
 from app.models.recommendation import Recommendation
+from app.models.recommendation_feedback import RecommendationFeedback
 
 
 class RecommendationRepository:
+
+    @staticmethod
+    def get_by_id(
+        db: Session,
+        recommendation_id: int,
+    ) -> Recommendation | None:
+        return (
+            db.query(Recommendation)
+            .filter(Recommendation.id == recommendation_id)
+            .first()
+        )
+
+    @staticmethod
+    def get_by_user_and_hash(
+        db: Session,
+        user_id: int,
+        content_hash: str,
+    ) -> Recommendation | None:
+        return (
+            db.query(Recommendation)
+            .filter(
+                Recommendation.user_id == user_id,
+                Recommendation.content_hash == content_hash,
+            )
+            .first()
+        )
 
     @staticmethod
     def get_by_user_id(
@@ -24,31 +54,55 @@ class RecommendationRepository:
     def get_latest_batch(
         db: Session,
         user_id: int,
+        exclude_negative_feedback: bool = True,
     ) -> list[Recommendation]:
-        from sqlalchemy import func
-        sub = (
-            db.query(
-                func.max(Recommendation.created_at).label("max_created")
-            )
+        max_created = (
+            db.query(func.max(Recommendation.created_at))
             .filter(Recommendation.user_id == user_id)
-            .scalar_subquery()
+            .scalar()
         )
-        return (
+        if max_created is None:
+            return []
+
+        query = (
             db.query(Recommendation)
             .filter(
                 Recommendation.user_id == user_id,
-                Recommendation.created_at == sub,
+                Recommendation.created_at >= max_created - timedelta(seconds=5),
             )
+        )
+
+        if exclude_negative_feedback:
+            query = (
+                query.outerjoin(
+                    RecommendationFeedback,
+                    and_(
+                        RecommendationFeedback.recommendation_id == Recommendation.id,
+                        RecommendationFeedback.user_id == user_id,
+                    )
+                )
+                .filter(
+                    (RecommendationFeedback.feedback_type == None) |
+                    (RecommendationFeedback.feedback_type.notin_(["not_useful", "applied"]))
+                )
+            )
+
+        results = (
+            query
             .order_by(Recommendation.confidence.desc())
             .all()
         )
+        logger.info(
+            "get_latest_batch(recommendations) for user_id=%d returned %d recommendations (window up to %s)",
+            user_id, len(results), max_created,
+        )
+        return results
 
     @staticmethod
     def get_batches(
         db: Session,
         user_id: int,
     ) -> list[dict]:
-        from sqlalchemy import func
         sub = (
             db.query(
                 Recommendation.created_at,
@@ -88,13 +142,17 @@ class RecommendationRepository:
         user_id: int,
         recommendation_type: str,
         content: str,
+        content_hash: str | None = None,
         confidence: float = 0.0,
     ) -> Recommendation:
+        if content_hash is None:
+            content_hash = Recommendation.compute_hash(recommendation_type, content)
 
         recommendation = Recommendation(
             user_id=user_id,
             recommendation_type=recommendation_type,
             content=content,
+            content_hash=content_hash,
             confidence=confidence,
         )
 

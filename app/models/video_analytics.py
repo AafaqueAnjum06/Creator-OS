@@ -28,7 +28,7 @@ class VideoAnalytics(Base):
     )
 
     video_id: Mapped[int] = mapped_column(
-        ForeignKey("videos.id"),
+        ForeignKey("videos.id", ondelete="CASCADE"),
         unique=True,
         nullable=False,
         index=True

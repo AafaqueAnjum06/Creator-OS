@@ -1,9 +1,3 @@
-from sqlalchemy.orm import sessionmaker
+from app.core.database import SessionLocal
 
-from app.core.database import engine
-
-SessionLocal = sessionmaker(
-    autocommit=False,
-    autoflush=False,
-    bind=engine
-)
+__all__ = ["SessionLocal"]

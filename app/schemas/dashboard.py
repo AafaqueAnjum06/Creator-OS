@@ -20,6 +20,28 @@ class GrowthItem(BaseModel):
     comment_growth: int
 
 
+class GrowthPeriodData(BaseModel):
+    days: int
+    views: int
+    likes: int
+    comments: int
+    uploads: int
+
+
+class GrowthAnalyticsData(BaseModel):
+    views_growth: float
+    likes_growth: float
+    comments_growth: float
+    uploads_growth: float
+    trend_direction: str
+    has_comparison: bool = True
+    current_period: GrowthPeriodData
+    previous_period: GrowthPeriodData
+    growth_status: str = "stable"
+    growth_explanation: str = ""
+    confidence: float = 0.0
+
+
 class TopVideoItem(BaseModel):
     title: str
     views: int

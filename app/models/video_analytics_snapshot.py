@@ -2,7 +2,9 @@ from datetime import datetime, timezone
 
 from sqlalchemy import BigInteger
 from sqlalchemy import DateTime
+from sqlalchemy import Float
 from sqlalchemy import ForeignKey
+from sqlalchemy import String
 from sqlalchemy.orm import Mapped
 from sqlalchemy.orm import mapped_column
 from sqlalchemy.orm import relationship
@@ -36,8 +38,20 @@ class VideoAnalyticsSnapshot(Base):
         index=True
     )
 
+    snapshot_source: Mapped[str] = mapped_column(
+        String(32),
+        default="SYNCED",
+        nullable=False,
+    )
+
+    confidence_score: Mapped[float] = mapped_column(
+        Float,
+        default=1.0,
+        nullable=False,
+    )
+
     video_id: Mapped[int] = mapped_column(
-        ForeignKey("videos.id"),
+        ForeignKey("videos.id", ondelete="CASCADE"),
         nullable=False,
         index=True
     )

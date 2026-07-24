@@ -111,3 +111,11 @@ class ChannelRepository:
         db.refresh(channel)
 
         return channel
+
+    @staticmethod
+    def delete(
+        db: Session,
+        channel: Channel
+    ) -> None:
+        db.delete(channel)
+        db.flush()

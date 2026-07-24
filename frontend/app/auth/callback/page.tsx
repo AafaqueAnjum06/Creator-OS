@@ -1,0 +1,66 @@
+'use client';
+
+import { Loader2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+
+import { captureEvent, identifyUser } from '@/lib/analytics';
+import { apiClient } from '@/lib/api/client';
+import { AUTH_LOGIN_URL } from '@/lib/api/config';
+import { useAppStore } from '@/lib/store/useAppStore';
+
+
+export default function AuthCallbackPage() {
+  const router = useRouter();
+  const { setUser, setAuthenticated } = useAppStore();
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function handleCallback() {
+      try {
+        const res = await apiClient.auth.me();
+        setUser(res.data);
+        setAuthenticated(true);
+        identifyUser(res.data.id, { email: res.data.email, name: res.data.name });
+        captureEvent('signin_completed', { user_id: res.data.id });
+        router.replace('/onboarding');
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Authentication failed');
+        setTimeout(() => {
+          router.replace('/');
+        }, 3000);
+      }
+    }
+    handleCallback();
+  }, [router, setUser, setAuthenticated]);
+
+  if (error) {
+    return (
+      <div data-testid="error-card" className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-center space-y-4">
+          <div className="text-destructive text-lg font-semibold">Authentication failed</div>
+          <p className="text-muted-foreground text-sm">{error}</p>
+          <p className="text-muted-foreground text-xs">Redirecting...</p>
+          <button
+            onClick={() => {
+              setError(null);
+              window.location.href = AUTH_LOGIN_URL;
+            }}
+            className="px-4 py-2 bg-sidebar-primary text-sidebar-primary-foreground rounded-md text-sm font-medium hover:opacity-90 transition-opacity"
+          >
+            Try again
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-background">
+      <div data-testid="loading" className="text-center space-y-4">
+        <Loader2 className="w-8 h-8 animate-spin text-primary mx-auto" />
+        <p className="text-muted-foreground">Completing sign in...</p>
+      </div>
+    </div>
+  );
+}

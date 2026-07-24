@@ -55,7 +55,7 @@ class Video(Base):
     )
 
     channel_id: Mapped[int] = mapped_column(
-        ForeignKey("channels.id"),
+        ForeignKey("channels.id", ondelete="CASCADE"),
         nullable=False,
         index=True
     )
@@ -75,5 +75,12 @@ class Video(Base):
     snapshots = relationship(
     "VideoAnalyticsSnapshot",
     back_populates="video",
+    cascade="all, delete-orphan"
+    )
+
+    intelligence = relationship(
+    "VideoIntelligence",
+    back_populates="video",
+    uselist=False,
     cascade="all, delete-orphan"
     )

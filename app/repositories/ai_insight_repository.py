@@ -1,8 +1,9 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
+from app.core.logger import logger
 from app.models.ai_insight import AIInsight
 
 
@@ -26,22 +27,27 @@ class AIInsightRepository:
         db: Session,
         user_id: int,
     ) -> list[AIInsight]:
-        sub = (
-            db.query(
-                func.max(AIInsight.created_at).label("max_created")
-            )
+        max_created = (
+            db.query(func.max(AIInsight.created_at))
             .filter(AIInsight.user_id == user_id)
-            .scalar_subquery()
+            .scalar()
         )
-        return (
+        if max_created is None:
+            return []
+        results = (
             db.query(AIInsight)
             .filter(
                 AIInsight.user_id == user_id,
-                AIInsight.created_at == sub,
+                AIInsight.created_at >= max_created - timedelta(seconds=5),
             )
             .order_by(AIInsight.priority.asc())
             .all()
         )
+        logger.info(
+            "get_latest_batch(insights) for user_id=%d returned %d insights (window up to %s)",
+            user_id, len(results), max_created,
+        )
+        return results
 
     @staticmethod
     def get_batches(
