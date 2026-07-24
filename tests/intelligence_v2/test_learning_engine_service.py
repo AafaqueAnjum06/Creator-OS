@@ -1,8 +1,7 @@
-import pytest
 
-from app.services.intelligence_v2.learning_engine_service import LearningEngineService
-from app.models.creator_recommendation import CreatorRecommendation
 from app.models.creator_experiment import CreatorExperiment
+from app.models.creator_recommendation import CreatorRecommendation
+from app.services.intelligence_v2.learning_engine_service import LearningEngineService
 
 
 class TestLearningEngineService:

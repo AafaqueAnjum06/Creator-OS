@@ -352,7 +352,7 @@ class CreatorRecommendationService:
         validation = experiment.validation
 
         if validation == "validated" or validation == "partially_validated":
-            result = CreatorRecommendationService.complete_recommendation(db, rec.id)
+            CreatorRecommendationService.complete_recommendation(db, rec.id)
             logger.info(
                 "Recommendation id=%d completed via experiment id=%d validation=%s",
                 rec.id, experiment_id, validation,

@@ -1,22 +1,14 @@
-from fastapi import Depends
-from fastapi import HTTPException
-from fastapi import status
-from fastapi import Cookie
-from app.core.logger import logger
-
+from fastapi import Cookie, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
-
 from sqlalchemy.orm import Session
 
-from app.db.session import SessionLocal
-
-from app.core.security import verify_token
 from app.core.config import settings
-
-from app.repositories.user_repository import UserRepository
+from app.core.logger import logger
+from app.core.security import verify_token
+from app.db.session import SessionLocal
 from app.repositories.token_blacklist_repository import TokenBlacklistRepository
+from app.repositories.user_repository import UserRepository
 from app.schemas.user import CurrentUser
-
 
 oauth2_scheme = OAuth2PasswordBearer(
     tokenUrl="token",

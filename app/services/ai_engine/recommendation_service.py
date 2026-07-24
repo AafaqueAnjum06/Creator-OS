@@ -3,12 +3,10 @@ from sqlalchemy.orm import Session
 from app.core.logger import logger
 from app.models.recommendation import Recommendation
 from app.repositories.recommendation_repository import RecommendationRepository
-from app.services.analytics_engine.creator_profile_service import (
-    CreatorProfileService,
-)
-from app.services.analytics_engine.insight_service import InsightService
-from app.services.intelligence_recommendation_service import IntelligenceRecommendationService
 from app.services.decision_engine_service import DecisionEngineService
+from app.services.intelligence_recommendation_service import (
+    IntelligenceRecommendationService,
+)
 
 
 class RecommendationService:

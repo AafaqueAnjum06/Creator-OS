@@ -1,14 +1,13 @@
-from datetime import datetime, timezone
-from typing import Any
 
 from sqlalchemy.orm import Session
 
 from app.core.logger import logger
 from app.models.creator_experiment import CreatorExperiment
-from app.repositories.creator_decision_scores_repository import CreatorDecisionScoresRepository
+from app.repositories.creator_decision_scores_repository import (
+    CreatorDecisionScoresRepository,
+)
 from app.repositories.creator_experiment_repository import CreatorExperimentRepository
 from app.services.analytics_engine.feature_extraction import FeatureExtractionService
-from app.services.analytics_engine.creator_profile_service import CreatorProfileService
 from app.services.creator_dna_engine_service import CreatorDNAEngineService
 
 
@@ -30,7 +29,7 @@ class ExperimentDesignService:
             return []
 
         features = FeatureExtractionService.extract_features(db, creator_id)
-        dna = CreatorDNAEngineService.compute_dna(db, creator_id)
+        CreatorDNAEngineService.compute_dna(db, creator_id)
 
         candidates = []
 
@@ -46,7 +45,7 @@ class ExperimentDesignService:
 
         created = []
         for candidate in candidates:
-            existing_count = CreatorExperimentRepository.count_by_creator_and_type(
+            CreatorExperimentRepository.count_by_creator_and_type(
                 db, creator_id, candidate["experiment_type"]
             )
             recent_same_type = (
@@ -100,7 +99,7 @@ class ExperimentDesignService:
             return []
 
         best_days = features.get("best_upload_days", [])
-        day_avg = features.get("upload_cadence", {}).get("avg_gap_days", 0)
+        features.get("upload_cadence", {}).get("avg_gap_days", 0)
 
         if not best_days:
             return []
@@ -257,7 +256,7 @@ class ExperimentDesignService:
             return []
 
         current_formats = features.get("content_formats", [])
-        dna = score_data.get("_dna", {})
+        score_data.get("_dna", {})
 
         format_mutations = {
             "tutorial": ["review", "listicle"],

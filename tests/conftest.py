@@ -1,6 +1,6 @@
-import os
-import hashlib
 import base64
+import hashlib
+import os
 
 # Set required env vars for testing BEFORE importing app modules
 os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key-for-testing-only")
@@ -23,22 +23,42 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.api.dependencies import get_current_user, get_db, require_admin
 from app.main import app
-from app.api.dependencies import get_db, get_current_user, require_admin
 from app.models.base import Base
+from app.models.creator_experiment import (
+    CreatorExperiment,
+)
+from app.models.creator_intelligence_summary import (
+    CreatorIntelligenceSummary,
+)
+from app.models.creator_memory import CreatorMemory
+from app.models.creator_profile import CreatorProfile
+from app.models.creator_profile_intelligence import (
+    CreatorProfileIntelligence,
+)
+from app.models.creator_recommendation import (
+    CreatorRecommendation,
+)
+from app.models.evidence_record import (
+    EvidenceCompletenessLog,
+    EvidenceRecord,
+)
+from app.models.feature_store_record import (
+    FeatureLineageRecord,
+    FeatureStoreRecord,
+)
+from app.models.knowledge_graph_edge import (
+    KnowledgeGraphEdge,
+)
+from app.models.pipeline_execution import (
+    PipelineExecution,
+)
+from app.models.prediction_record import PredictionRecord
 from app.models.user import User
-from app.models.creator_memory import CreatorMemory  # noqa: F401 - register table
-from app.models.creator_profile import CreatorProfile  # noqa: F401 - register table
-from app.models.creator_profile_intelligence import CreatorProfileIntelligence  # noqa: F401 - register table
-from app.models.creator_intelligence_summary import CreatorIntelligenceSummary  # noqa: F401 - register table
-from app.models.video_transcript_intelligence import VideoTranscriptIntelligence  # noqa: F401 - register table
-from app.models.creator_experiment import CreatorExperiment  # noqa: F401 - register table
-from app.models.creator_recommendation import CreatorRecommendation  # noqa: F401 - register table
-from app.models.feature_store_record import FeatureStoreRecord, FeatureLineageRecord  # noqa: F401 - register table
-from app.models.prediction_record import PredictionRecord  # noqa: F401 - register table
-from app.models.evidence_record import EvidenceRecord, EvidenceCompletenessLog  # noqa: F401 - register table
-from app.models.pipeline_execution import PipelineExecution  # noqa: F401 - register table
-from app.models.knowledge_graph_edge import KnowledgeGraphEdge  # noqa: F401 - register table
+from app.models.video_transcript_intelligence import (
+    VideoTranscriptIntelligence,
+)
 
 # Determine test database URL, fallback to in-memory SQLite
 TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL", "sqlite:///:memory:")

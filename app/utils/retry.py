@@ -1,7 +1,6 @@
-import time
-import random
 import functools
-from typing import Type, Tuple
+import random
+import time
 
 from app.core.logger import logger
 
@@ -10,7 +9,7 @@ def retry_with_backoff(
     max_retries: int = 3,
     base_delay: float = 1.0,
     max_delay: float = 60.0,
-    exceptions: Tuple[Type[Exception], ...] = (Exception,),
+    exceptions: tuple[type[Exception], ...] = (Exception,),
     jitter: bool = True,
 ):
     """

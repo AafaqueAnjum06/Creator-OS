@@ -1,18 +1,13 @@
-import statistics
-from collections import defaultdict
-from datetime import datetime, timezone
-from typing import Any
 
 from sqlalchemy.orm import Session
 
 from app.core.logger import logger
-from app.models.video import Video
-from app.models.video_analytics import VideoAnalytics
-from app.models.creator_knowledge_node import CreatorKnowledgeNode
 from app.models.creator_experiment import CreatorExperiment
-from app.models.creator_memory import CreatorMemory
+from app.models.video import Video
+from app.repositories.creator_decision_scores_repository import (
+    CreatorDecisionScoresRepository,
+)
 from app.repositories.creator_dna_repository import CreatorDNARepository
-from app.repositories.creator_decision_scores_repository import CreatorDecisionScoresRepository
 from app.repositories.creator_knowledge_repository import CreatorKnowledgeRepository
 from app.repositories.creator_memory_repository import CreatorMemoryRepository
 
@@ -48,9 +43,7 @@ class ValidationFrameworkService:
             return False
         if not isinstance(obj.get("confidence"), (int, float)):
             return False
-        if obj.get("confidence", 0) < 0 or obj.get("confidence", 1) > 1:
-            return False
-        return True
+        return not (obj.get("confidence", 0) < 0 or obj.get("confidence", 1) > 1)
 
     @staticmethod
     def _validate_predictions(db: Session, creator_id: int) -> dict:
@@ -94,9 +87,9 @@ class ValidationFrameworkService:
         dna_data = dna.dna_data or {}
         modules_with_scores = 0
         total_traits = 0
-        for module_name, module_data in dna_data.items():
+        for module_data in dna_data.values():
             if isinstance(module_data, dict):
-                for trait_name, trait_data in module_data.items():
+                for trait_data in module_data.values():
                     if isinstance(trait_data, dict) and "score" in trait_data:
                         total_traits += 1
                         if trait_data.get("last_updated"):

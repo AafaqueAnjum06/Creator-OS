@@ -1,21 +1,19 @@
 import statistics
-from collections import defaultdict
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.core.logger import logger
+from app.models.channel import Channel
 from app.models.video import Video
 from app.models.video_analytics import VideoAnalytics
-from app.models.video_analytics_snapshot import VideoAnalyticsSnapshot
-from app.models.channel import Channel
-from app.repositories.creator_decision_scores_repository import CreatorDecisionScoresRepository
 from app.repositories.channel_repository import ChannelRepository
-from app.services.evidence_engine_service import EvidenceEngineService
-from app.services.decision_engine_service import DecisionEngineService
-from app.services.prediction_engine_service import PredictionEngineService
+from app.repositories.creator_decision_scores_repository import (
+    CreatorDecisionScoresRepository,
+)
 from app.services.analytics_time_service import AnalyticsTimeService
+from app.services.evidence_engine_service import EvidenceEngineService
+from app.services.prediction_engine_service import PredictionEngineService
 
 
 class PredictionVisualizationService:
@@ -58,7 +56,7 @@ class PredictionVisualizationService:
     def _build_historical_series(daily: dict, weekly: dict) -> list[dict]:
         points = []
         daily_points = daily.get("points", []) if isinstance(daily, dict) else []
-        weekly_points = weekly.get("points", []) if isinstance(weekly, dict) else []
+        weekly.get("points", []) if isinstance(weekly, dict) else []
 
         for dp in daily_points:
             points.append({
@@ -287,7 +285,7 @@ class PredictionVisualizationService:
                 ]
 
         elif scenario_type == "switch_topic":
-            current_topic = params.get("current_topic", "")
+            params.get("current_topic", "")
             new_topic = params.get("new_topic", "")
             topic_opp = scores.get("topic_opportunity", {})
             top_opps = topic_opp.get("top_opportunities", []) if isinstance(topic_opp, dict) else []
@@ -385,7 +383,7 @@ class PredictionVisualizationService:
                     "date": v.published_at.isoformat() if v.published_at else None,
                     "type": "upload",
                     "title": v.title or "Untitled",
-                    "description": f"Published new video",
+                    "description": "Published new video",
                     "metrics": {
                         "views": analytics.views if analytics else 0,
                         "likes": analytics.likes if analytics else 0,
@@ -399,7 +397,7 @@ class PredictionVisualizationService:
             score_events = PredictionVisualizationService._detect_score_events(scores)
             events.extend(score_events)
 
-        baseline = EvidenceEngineService.get_baseline_metrics(db, creator_id)
+        EvidenceEngineService.get_baseline_metrics(db, creator_id)
         trend = EvidenceEngineService.get_recent_performance_trend(db, creator_id)
         if trend.get("trend") in ("up", "down") and trend.get("change_pct", 0) and abs(trend.get("change_pct", 0)) > 10:
             events.append({
@@ -467,7 +465,7 @@ class PredictionVisualizationService:
                     "date": datetime.now(timezone.utc).isoformat(),
                     "type": "warning",
                     "title": f"Topic fatigue: {sat_topics[0]['topic']}",
-                    "description": f"Repeated coverage of same topic shown declining performance",
+                    "description": "Repeated coverage of same topic shown declining performance",
                     "metrics": {"topic": sat_topics[0]["topic"], "decline": sat_topics[0]["decline"]},
                     "impact": "content_warning",
                 })

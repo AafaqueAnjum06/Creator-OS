@@ -1,7 +1,6 @@
 from datetime import datetime, timezone
 
 from sqlalchemy.orm import Session
-from sqlalchemy import or_, and_
 
 from app.models.knowledge_graph_edge import KnowledgeGraphEdge
 

@@ -1,23 +1,16 @@
 import statistics
-from collections import defaultdict
 from datetime import datetime, timezone
-from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.core.logger import logger
-from app.models.video import Video
-from app.models.video_analytics import VideoAnalytics
 from app.models.channel import Channel
+from app.models.video import Video
 from app.repositories.channel_repository import ChannelRepository
-from app.repositories.video_repository import VideoRepository
-from app.repositories.analytics_repository import AnalyticsRepository
-from app.repositories.creator_decision_scores_repository import CreatorDecisionScoresRepository
-from app.services.evidence_engine_service import EvidenceEngineService
+from app.repositories.creator_decision_scores_repository import (
+    CreatorDecisionScoresRepository,
+)
 from app.services.decision_engine_service import DecisionEngineService
-from app.services.prediction_engine_service import PredictionEngineService
-from app.services.insight_engine_service import InsightEngineService
-from app.services.intelligence_recommendation_service import IntelligenceRecommendationService
+from app.services.evidence_engine_service import EvidenceEngineService
 
 AUTONOMOUS_VERSION = "2.0"
 
@@ -31,8 +24,8 @@ class AutonomousStrategistService:
             DecisionEngineService.compute_all_scores(db, creator_id)
             scores_record = CreatorDecisionScoresRepository.get_by_creator_id(db, creator_id)
         scores = scores_record.scores if scores_record else {}
-        baseline = EvidenceEngineService.get_baseline_metrics(db, creator_id)
-        trend = EvidenceEngineService.get_recent_performance_trend(db, creator_id)
+        EvidenceEngineService.get_baseline_metrics(db, creator_id)
+        EvidenceEngineService.get_recent_performance_trend(db, creator_id)
 
         opportunities = []
 
@@ -71,8 +64,8 @@ class AutonomousStrategistService:
             DecisionEngineService.compute_all_scores(db, creator_id)
             scores_record = CreatorDecisionScoresRepository.get_by_creator_id(db, creator_id)
         scores = scores_record.scores if scores_record else {}
-        baseline = EvidenceEngineService.get_baseline_metrics(db, creator_id)
-        trend = EvidenceEngineService.get_recent_performance_trend(db, creator_id)
+        EvidenceEngineService.get_baseline_metrics(db, creator_id)
+        EvidenceEngineService.get_recent_performance_trend(db, creator_id)
 
         risks = []
 

@@ -3,10 +3,10 @@ from app.core.logger import logger
 from app.utils.test_mode import is_test_mode
 
 from .base import LLMProvider
+from .grok_provider import GrokProvider
 from .mock_provider import MockLLMProvider
 from .nemotron_provider import NemotronUltraProvider
 from .nvidia_provider import NvidiaProvider
-from .grok_provider import GrokProvider
 from .router import LLMRouter
 
 

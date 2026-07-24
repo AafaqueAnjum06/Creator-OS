@@ -1,9 +1,7 @@
-from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
 from app.repositories.user_repository import UserRepository
-
-from app.core.logger import logger
 
 
 class AuthService:

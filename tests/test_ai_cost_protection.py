@@ -4,7 +4,6 @@ from datetime import datetime, timezone
 
 from app.models.channel import Channel
 from app.models.video import Video
-from app.repositories.creator_features_repository import CreatorFeaturesRepository
 
 
 def test_analysis_hash_changes_on_new_data(db, sample_user):

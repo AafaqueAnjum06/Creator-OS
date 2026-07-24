@@ -1,6 +1,5 @@
 import statistics
 from collections import Counter, defaultdict
-from datetime import datetime, timezone
 
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -340,7 +339,7 @@ class CreatorDNAEngineService:
         word_views = defaultdict(lambda: {"views": 0, "count": 0})
         for v in videos:
             if v.title:
-                words = set(w for w in v.title.lower().split() if len(w) > 2)
+                words = {w for w in v.title.lower().split() if len(w) > 2}
                 for w in words:
                     word_views[w]["views"] += v.views
                     word_views[w]["count"] += 1

@@ -1,7 +1,6 @@
-from datetime import datetime, timedelta, timezone
+from datetime import timedelta
 
-from sqlalchemy import and_
-from sqlalchemy import func
+from sqlalchemy import and_, func
 from sqlalchemy.orm import Session
 
 from app.core.logger import logger

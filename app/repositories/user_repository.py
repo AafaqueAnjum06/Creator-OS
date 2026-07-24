@@ -2,7 +2,7 @@ from sqlalchemy.orm import Session
 
 from app.core.logger import logger
 from app.models.user import User
-from app.utils.encryption import encrypt_token, decrypt_token
+from app.utils.encryption import decrypt_token, encrypt_token
 
 
 class UserRepository:

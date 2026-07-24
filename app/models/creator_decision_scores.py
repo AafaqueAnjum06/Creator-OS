@@ -1,11 +1,9 @@
 from datetime import datetime, timezone
 
-from datetime import datetime, timezone
-
-from sqlalchemy import Column, Integer, DateTime, ForeignKey, TypeDecorator
+from sqlalchemy import JSON as SAJSON
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, TypeDecorator
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
-from sqlalchemy import JSON as SAJSON
 
 from app.models.base import Base
 

@@ -1,8 +1,8 @@
 'use client';
 
-import { Suspense } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { useEffect } from 'react';
+import { Suspense , useEffect } from 'react';
+
 
 import { capturePageView } from '@/lib/analytics';
 

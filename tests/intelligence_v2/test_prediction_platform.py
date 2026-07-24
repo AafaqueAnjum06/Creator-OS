@@ -1,8 +1,8 @@
-import pytest
-from datetime import datetime, timezone
 from unittest.mock import Mock, patch
 
-from app.services.intelligence_v2.prediction_platform_service import PredictionPlatformService
+from app.services.intelligence_v2.prediction_platform_service import (
+    PredictionPlatformService,
+)
 
 
 class TestPredictionPlatformService:

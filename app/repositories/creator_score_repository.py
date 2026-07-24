@@ -1,5 +1,5 @@
-from sqlalchemy.orm import Session
 from sqlalchemy import desc
+from sqlalchemy.orm import Session
 
 from app.models.creator_score import CreatorScore
 

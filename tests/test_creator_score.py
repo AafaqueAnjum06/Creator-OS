@@ -132,7 +132,7 @@ def test_topic_score_not_returned_in_api_response(db, sample_user):
 
 
 def test_topic_score_not_in_db_model(db, sample_user):
-    cs = CS.calculate_and_save(db, sample_user.id)
+    CS.calculate_and_save(db, sample_user.id)
     from app.repositories.creator_score_repository import CreatorScoreRepository
 
     record = CreatorScoreRepository.get_by_user_id(db, sample_user.id)

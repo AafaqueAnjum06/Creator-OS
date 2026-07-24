@@ -1,10 +1,9 @@
-from fastapi import APIRouter
-from fastapi import Depends
+from fastapi import APIRouter, Depends
+from pydantic import BaseModel
 
 from app.api.dependencies import get_current_user
-from app.schemas.user import CurrentUser
 from app.core.logger import logger
-from pydantic import BaseModel
+from app.schemas.user import CurrentUser
 
 
 class FeedbackInput(BaseModel):

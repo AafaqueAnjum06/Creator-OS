@@ -1,7 +1,6 @@
 from datetime import datetime, timezone
 
-from fastapi import APIRouter
-from fastapi import Depends
+from fastapi import APIRouter, Depends
 
 from app.api.dependencies import get_current_user
 from app.schemas.user import CurrentUser

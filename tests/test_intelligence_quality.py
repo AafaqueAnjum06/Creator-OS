@@ -1,41 +1,35 @@
-import hashlib
-import pytest
 from datetime import datetime, timezone
-from unittest.mock import patch, MagicMock, AsyncMock
+from unittest.mock import AsyncMock, MagicMock
 
-from app.models.creator_memory import CreatorMemory
+import pytest
+
+from app.models.channel import Channel
+from app.models.creator_intelligence_summary import CreatorIntelligenceSummary
 from app.models.creator_knowledge_node import CreatorKnowledgeNode
 from app.models.creator_profile_intelligence import CreatorProfileIntelligence
-from app.models.creator_intelligence_summary import CreatorIntelligenceSummary
-from app.models.video_intelligence import VideoIntelligence
 from app.models.video import Video
 from app.models.video_analytics import VideoAnalytics
-from app.models.channel import Channel
-from app.repositories.creator_memory_repository import CreatorMemoryRepository
+from app.models.video_intelligence import VideoIntelligence
 from app.repositories.creator_knowledge_repository import CreatorKnowledgeRepository
+from app.repositories.creator_memory_repository import CreatorMemoryRepository
 from app.repositories.creator_profile_intelligence_repository import (
     CreatorProfileIntelligenceRepository,
 )
-from app.repositories.creator_intelligence_summary_repository import (
-    CreatorIntelligenceSummaryRepository,
-)
 from app.services.creator_memory_service import (
-    CreatorMemoryService,
-    calculate_downstream_confidence,
     KNOWLEDGE_SOURCE_FACTOR,
     PROFILE_SOURCE_FACTOR,
     SUMMARY_SOURCE_FACTOR,
-)
-from app.utils.memory_hash import compute_memory_hash, normalize_text
-from app.services.knowledge_graph_service import (
-    KnowledgeGraphService,
+    CreatorMemoryService,
+    calculate_downstream_confidence,
 )
 from app.services.creator_profile_intelligence_service import (
     CreatorProfileIntelligenceService,
     _compute_overall_confidence,
 )
-from app.services.pattern_detection_service import _compute_confidence
-
+from app.services.knowledge_graph_service import (
+    KnowledgeGraphService,
+)
+from app.utils.memory_hash import compute_memory_hash, normalize_text
 
 # ============================================================
 # Fixtures
@@ -370,9 +364,10 @@ class TestConfidenceInheritance:
         db.add(node)
         db.flush()
 
-        from app.services.knowledge_graph_service import KNOWLEDGE_TYPE_MEMORY_MAP
-        from app.services.knowledge_graph_service import _build_memory_content
-        memory_type = KNOWLEDGE_TYPE_MEMORY_MAP.get(node.knowledge_type)
+        from app.services.knowledge_graph_service import (
+            KNOWLEDGE_TYPE_MEMORY_MAP,
+        )
+        KNOWLEDGE_TYPE_MEMORY_MAP.get(node.knowledge_type)
         importance = calculate_downstream_confidence(
             node.confidence_score, KNOWLEDGE_SOURCE_FACTOR,
         )
@@ -403,7 +398,7 @@ class TestConfidenceInheritance:
 
     def test_knowledge_graph_memory_uses_correct_confidence(self, db, sample_channel, sample_user):
         for i in range(5):
-            v, a = _create_video_with_analytics(
+            v, _a = _create_video_with_analytics(
                 db, sample_channel, f"vid_conf_{i}", f"Tutorial {i}",
                 views=10000,
             )
@@ -487,7 +482,7 @@ class TestKnowledgeNodeDedup:
         assert n2.id == n1.id
 
     def test_different_claim_creates_new_node(self, db, sample_user):
-        n1 = CreatorKnowledgeRepository.create(
+        CreatorKnowledgeRepository.create(
             db,
             creator_id=sample_user.id,
             knowledge_type="winning_pattern",
@@ -545,10 +540,10 @@ class TestKnowledgeNodeDedup:
             )
         db.flush()
 
-        result1 = KnowledgeGraphService.sync_knowledge(db, sample_user.id)
+        KnowledgeGraphService.sync_knowledge(db, sample_user.id)
 
         for i in range(5, 8):
-            v, a = _create_video_with_analytics(
+            v, _a = _create_video_with_analytics(
                 db, sample_channel, f"vid_merge_extra_{i}", f"Tutorial {i}",
                 views=11000,
             )
@@ -624,7 +619,7 @@ class TestProfileConfidenceChain:
         db.add(node)
         db.flush()
 
-        profile_result = CreatorProfileIntelligenceService.generate_profile(
+        CreatorProfileIntelligenceService.generate_profile(
             db, sample_user.id,
         )
         profile = CreatorProfileIntelligenceRepository.get_by_creator_id(
@@ -655,7 +650,7 @@ class TestIdempotency:
 
     def test_multiple_knowledge_syncs_idempotent(self, db, sample_channel, sample_user):
         for i in range(5):
-            v, a = _create_video_with_analytics(
+            v, _a = _create_video_with_analytics(
                 db, sample_channel, f"vid_idem_{i}", f"Tutorial {i}",
                 views=10000,
             )
@@ -765,7 +760,7 @@ class TestConfidenceIntegration:
 
     def test_knowledge_confidence_chain(self, db, sample_channel, sample_user):
         for i in range(5):
-            v, a = _create_video_with_analytics(
+            v, _a = _create_video_with_analytics(
                 db, sample_channel, f"vid_chain_{i}", f"Tutorial {i}",
                 views=10000,
             )
@@ -778,7 +773,7 @@ class TestConfidenceIntegration:
 
         KnowledgeGraphService.sync_knowledge(db, sample_user.id)
 
-        profile_result = CreatorProfileIntelligenceService.generate_profile(
+        CreatorProfileIntelligenceService.generate_profile(
             db, sample_user.id,
         )
         profile = CreatorProfileIntelligenceRepository.get_by_creator_id(
@@ -808,7 +803,7 @@ class TestFullSyncIntegration:
         videos = []
         now = datetime.now(timezone.utc)
         for i in range(high_count):
-            v, a = _create_video_with_analytics(
+            v, _a = _create_video_with_analytics(
                 db, channel, f"vid_syncflow_{i}", f"Tutorial {i}",
                 views=10000, published_at=now,
             )
@@ -850,8 +845,8 @@ class TestFullSyncIntegration:
     def test_second_sync_no_duplicate_memories(self, db, sample_channel, sample_user):
         self._create_videos_and_intelligence(db, sample_channel, sample_user, high_count=5)
 
-        from app.services.knowledge_graph_service import KnowledgeGraphService
         from app.repositories.creator_memory_repository import CreatorMemoryRepository
+        from app.services.knowledge_graph_service import KnowledgeGraphService
 
         KnowledgeGraphService.sync_knowledge(db, sample_user.id)
         first_memories = CreatorMemoryRepository.get_by_user_id(db, sample_user.id)
@@ -877,7 +872,7 @@ class TestConfidenceChain:
     def test_knowledge_ge_profile_ge_summary_ge_memory(self, db, sample_channel, sample_user):
         now = datetime.now(timezone.utc)
         for i in range(5):
-            v, a = _create_video_with_analytics(
+            v, _a = _create_video_with_analytics(
                 db, sample_channel, f"vid_chain_high_{i}", f"Tutorial {i}",
                 views=10000, published_at=now,
             )
@@ -907,7 +902,6 @@ class TestConfidenceChain:
         profile_confidence = profile.confidence_score
         assert profile_confidence <= max_knowledge_conf
 
-        from unittest.mock import patch, MagicMock, AsyncMock
 
         def _mock_llm(content):
             mock = MagicMock()
@@ -918,9 +912,6 @@ class TestConfidenceChain:
             ))
             return mock
 
-        from app.services.creator_intelligence_summary_service import (
-            CreatorIntelligenceSummaryService,
-        )
         summary_confidence = round(profile_confidence * 0.95, 4)
         summary = CreatorIntelligenceSummary(
             creator_id=sample_user.id,
@@ -946,10 +937,10 @@ class TestConfidenceChain:
 
     def test_no_downstream_increase(self, db, sample_user):
         from app.services.creator_memory_service import (
-            calculate_downstream_confidence,
             KNOWLEDGE_SOURCE_FACTOR,
             PROFILE_SOURCE_FACTOR,
             SUMMARY_SOURCE_FACTOR,
+            calculate_downstream_confidence,
         )
 
         knowledge_conf = 0.8
@@ -991,11 +982,11 @@ class TestKnowledgeEvolution:
 
         from app.services.knowledge_graph_service import KnowledgeGraphService
 
-        result1 = KnowledgeGraphService.sync_knowledge(db, sample_user.id)
+        KnowledgeGraphService.sync_knowledge(db, sample_user.id)
         nodes1 = CreatorKnowledgeRepository.get_by_creator_id(db, sample_user.id)
 
         for i in range(5, 10):
-            v, a = _create_video_with_analytics(
+            v, _a = _create_video_with_analytics(
                 db, sample_channel, f"vid_evolve_new_{i}", f"Tutorial New {i}",
                 views=10000, published_at=now,
             )
@@ -1009,7 +1000,7 @@ class TestKnowledgeEvolution:
         TestFullSyncIntegration._add_filler_analytics(db, sample_channel, count=3)
         db.flush()
 
-        result2 = KnowledgeGraphService.sync_knowledge(db, sample_user.id)
+        KnowledgeGraphService.sync_knowledge(db, sample_user.id)
         nodes2 = CreatorKnowledgeRepository.get_by_creator_id(db, sample_user.id)
 
         assert len(nodes2) == len(nodes1)
@@ -1048,7 +1039,7 @@ class TestKnowledgeEvolution:
         evidence_before = nodes_before[0].evidence_count if nodes_before else 0
 
         for i in range(5, 9):
-            v, a = _create_video_with_analytics(
+            v, _a = _create_video_with_analytics(
                 db, sample_channel, f"vid_evcount_new_{i}", f"Tutorial New {i}",
                 views=10000, published_at=now,
             )
@@ -1085,7 +1076,7 @@ class TestKnowledgeEvolution:
         nodes_before = CreatorKnowledgeRepository.get_by_creator_id(db, sample_user.id)
 
         for i in range(4, 10):
-            v, a = _create_video_with_analytics(
+            v, _a = _create_video_with_analytics(
                 db, sample_channel, f"vid_confev_new_{i}", f"Tutorial New {i}",
                 views=12000,
             )

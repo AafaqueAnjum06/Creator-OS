@@ -1,19 +1,18 @@
 from datetime import datetime, timezone
-from typing import Any
 
 from sqlalchemy.orm import Session
 
 from app.core.logger import logger
 from app.models.creator_knowledge_node import CreatorKnowledgeNode
 from app.repositories.creator_knowledge_repository import CreatorKnowledgeRepository
+from app.repositories.creator_memory_repository import CreatorMemoryRepository
 from app.repositories.video_intelligence_repository import VideoIntelligenceRepository
-from app.services.pattern_detection_service import PatternDetectionService
 from app.services.creator_memory_service import (
+    KNOWLEDGE_SOURCE_FACTOR,
     CreatorMemoryService,
     calculate_downstream_confidence,
-    KNOWLEDGE_SOURCE_FACTOR,
 )
-from app.repositories.creator_memory_repository import CreatorMemoryRepository
+from app.services.pattern_detection_service import PatternDetectionService
 
 KNOWLEDGE_TYPE_MEMORY_MAP = {
     "winning_pattern": "successful_strategy",
@@ -152,7 +151,6 @@ class KnowledgeGraphService:
             if not new_video_ids:
                 continue
 
-            old_count = node.evidence_count
             if new_video_ids and node.supporting_video_ids:
                 new_evidence = set(new_video_ids) - set(node.supporting_video_ids or [])
             else:
@@ -262,19 +260,7 @@ def _find_matching_intelligence(
     for rec in intelligence_records:
         match = True
         for key, value in conditions.items():
-            if key == "content_format" and rec.content_format != value:
-                match = False
-                break
-            elif key == "difficulty_level" and rec.difficulty_level != value:
-                match = False
-                break
-            elif key == "hook_type" and rec.hook_type != value:
-                match = False
-                break
-            elif key == "topic" and (rec.topic or "").lower().strip() != value.lower().strip():
-                match = False
-                break
-            elif key == "style" and rec.style != value:
+            if key == "content_format" and rec.content_format != value or key == "difficulty_level" and rec.difficulty_level != value or key == "hook_type" and rec.hook_type != value or key == "topic" and (rec.topic or "").lower().strip() != value.lower().strip() or key == "style" and rec.style != value:
                 match = False
                 break
             elif key == "structure_pattern" and value:

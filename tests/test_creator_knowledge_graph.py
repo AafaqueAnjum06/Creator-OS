@@ -1,28 +1,24 @@
-import json
-import pytest
 from datetime import datetime, timezone
-from unittest.mock import patch, MagicMock
 
+import pytest
+
+from app.models.channel import Channel
+from app.models.creator_knowledge_node import CreatorKnowledgeNode
 from app.models.video import Video
 from app.models.video_analytics import VideoAnalytics
-from app.models.channel import Channel
 from app.models.video_intelligence import VideoIntelligence
-from app.models.creator_knowledge_node import CreatorKnowledgeNode
 from app.repositories.creator_knowledge_repository import CreatorKnowledgeRepository
-from app.services.pattern_detection_service import (
-    PatternDetectionService,
-    _compute_confidence,
-    _compute_impact_score,
-    _to_performance_score,
-    _get_recency_days,
-    MIN_SAMPLE_SIZE,
-    BASE_CONFIDENCE,
-)
 from app.services.knowledge_graph_service import (
     KnowledgeGraphService,
     _find_matching_intelligence,
 )
-
+from app.services.pattern_detection_service import (
+    BASE_CONFIDENCE,
+    PatternDetectionService,
+    _compute_confidence,
+    _compute_impact_score,
+    _to_performance_score,
+)
 
 # ============================================================
 # Fixtures
@@ -361,7 +357,7 @@ class TestPatternDetection:
             )
 
         for i in range(4):
-            v, a = _create_video_with_analytics(
+            v, _a = _create_video_with_analytics(
                 db, sample_channel, f"vid_fmt_other_{i}", f"Vlog {i}",
                 views=1000,
             )
@@ -391,7 +387,7 @@ class TestPatternDetection:
                 performance_context="above_average",
             )
         for i in range(5):
-            v, a = _create_video_with_analytics(
+            v, _a = _create_video_with_analytics(
                 db, sample_channel, f"vid_hook_low_{i}", f"Low Hook {i}",
                 views=500,
             )
@@ -418,7 +414,7 @@ class TestPatternDetection:
                 performance_context="above_average",
             )
         for i in range(5):
-            v, a = _create_video_with_analytics(
+            v, _a = _create_video_with_analytics(
                 db, sample_channel, f"vid_diff_adv_{i}", f"Advanced {i}",
                 views=500,
             )
@@ -445,7 +441,7 @@ class TestPatternDetection:
                 performance_context="above_average",
             )
         for i in range(3):
-            v, a = _create_video_with_analytics(
+            v, _a = _create_video_with_analytics(
                 db, sample_channel, f"vid_style_low_{i}", f"Boring {i}",
                 views=1000,
             )
@@ -463,7 +459,7 @@ class TestPatternDetection:
     def test_no_pattern_for_mixed_data(self, db, sample_channel, sample_user):
         for i in range(4):
             for fmt_idx, fmt in enumerate(["tutorial", "vlog", "review", "educational"]):
-                v, a = _create_video_with_analytics(
+                v, _a = _create_video_with_analytics(
                     db, sample_channel, f"vid_mixed_{fmt_idx}_{i}", f"{fmt} {i}",
                     views=3000,
                 )
@@ -498,7 +494,7 @@ class TestKnowledgeGraphService:
                 performance_context="above_average",
             )
         for i in range(4):
-            v, a = _create_video_with_analytics(
+            v, _a = _create_video_with_analytics(
                 db, sample_channel, f"vid_sync_vlog_{i}", f"Vlog {i}",
                 views=500,
             )
@@ -543,7 +539,7 @@ class TestKnowledgeGraphService:
         assert result1["created"] > 0
 
         for i in range(5, 9):
-            v, a = _create_video_with_analytics(
+            v, _a = _create_video_with_analytics(
                 db, sample_channel, f"vid_upd_tut_new_{i}", f"Tutorial New {i}",
                 views=11000,
             )
@@ -588,7 +584,7 @@ class TestKnowledgeGraphService:
         KnowledgeGraphService.sync_knowledge(db, sample_user.id)
 
         for i in range(5, 8):
-            v, a = _create_video_with_analytics(
+            v, _a = _create_video_with_analytics(
                 db, sample_channel, f"vid_val_tut_new_{i}", f"Tutorial New {i}",
                 views=12000,
             )
@@ -615,7 +611,7 @@ class TestFindMatchingIntelligence:
         assert result == []
 
     def test_match_by_format(self, db, sample_channel, sample_user):
-        v, a = _create_video_with_analytics(
+        v, _a = _create_video_with_analytics(
             db, sample_channel, "vid_match", "Test", views=5000,
         )
         vi = _create_intelligence(
@@ -624,13 +620,13 @@ class TestFindMatchingIntelligence:
         )
         records = [vi]
 
-        result = _find_matching_intelligence({"content_format": "tutorial"}, records)
+        _find_matching_intelligence({"content_format": "tutorial"}, records)
 
         result2 = _find_matching_intelligence({"content_format": "vlog"}, records)
         assert len(result2) == 0
 
     def test_match_by_difficulty(self, db, sample_channel, sample_user):
-        v, a = _create_video_with_analytics(
+        v, _a = _create_video_with_analytics(
             db, sample_channel, "vid_diff_match", "Test", views=5000,
         )
         vi = _create_intelligence(
@@ -699,7 +695,7 @@ class TestEdgeCases:
         assert patterns == []
 
     def test_single_video_no_patterns(self, db, sample_channel, sample_user):
-        v, a = _create_video_with_analytics(
+        v, _a = _create_video_with_analytics(
             db, sample_channel, "vid_single", "Single", views=5000,
         )
         _create_intelligence(

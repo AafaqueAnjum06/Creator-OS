@@ -1,5 +1,6 @@
-from app.services.growth_service import GrowthService
 from sqlalchemy.orm import Session
+
+from app.services.growth_service import GrowthService
 
 
 class GrowthIntelligenceService:
@@ -14,8 +15,8 @@ class GrowthIntelligenceService:
         growth_data = GrowthService.get_growth(db, user_id, days=days, channel_id=channel_id)
 
         views_growth = growth_data.get("views_growth", 0.0)
-        likes_growth = growth_data.get("likes_growth", 0.0)
-        comments_growth = growth_data.get("comments_growth", 0.0)
+        growth_data.get("likes_growth", 0.0)
+        growth_data.get("comments_growth", 0.0)
         uploads_growth = growth_data.get("uploads_growth", 0.0)
         trend = growth_data.get("trend_direction", "stable")
         has_comparison = growth_data.get("has_comparison", False)

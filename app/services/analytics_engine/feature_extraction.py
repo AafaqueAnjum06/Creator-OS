@@ -1,19 +1,16 @@
 import re
 import statistics
 from collections import Counter, defaultdict
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import func
 from sqlalchemy.orm import Session
-from sqlalchemy.orm import joinedload
 
+from app.models.channel import Channel
 from app.models.video import Video
 from app.models.video_analytics import VideoAnalytics
 from app.models.video_analytics_snapshot import VideoAnalyticsSnapshot
 from app.models.video_intelligence import VideoIntelligence
-from app.models.channel import Channel
-
-from app.core.logger import logger
 
 STOP_WORDS = {
     "the", "a", "an", "is", "are", "was", "were", "be", "been",
@@ -292,7 +289,7 @@ class FeatureExtractionService:
 
         total_views = sum(views_list) if views_list else 1
         total_likes = sum(likes_list)
-        total_comments = sum(comments_list)
+        sum(comments_list)
         avg_ctr = round((total_likes / total_views) * 100, 2) if total_views > 0 else 0.0
 
         durations = [r.duration for r in rows if r.duration is not None]

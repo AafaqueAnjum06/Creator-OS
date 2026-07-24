@@ -1,4 +1,3 @@
-import os
 import pytest
 
 
@@ -34,7 +33,8 @@ def test_session_secret_differs_from_jwt():
 
 
 def test_session_middleware_uses_session_secret():
-    from app.main import app
     from starlette.middleware.sessions import SessionMiddleware
+
+    from app.main import app
     middlewares = [m for m in app.user_middleware if m.cls == SessionMiddleware]
     assert len(middlewares) == 1

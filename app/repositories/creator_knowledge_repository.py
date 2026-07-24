@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 
-from sqlalchemy.orm import Session
 from sqlalchemy import or_
+from sqlalchemy.orm import Session
 
 from app.models.creator_knowledge_node import CreatorKnowledgeNode
 

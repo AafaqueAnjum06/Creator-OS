@@ -49,7 +49,7 @@ def call_llm_and_parse(
             user_id=user_id,
             task_type=task_type,
             success=False,
-            error=f"Invalid JSON: {str(e)}",
+            error=f"Invalid JSON: {e!s}",
         )
         db.flush()
         return None

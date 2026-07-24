@@ -1,12 +1,16 @@
-import pytest
 from datetime import datetime, timezone
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
 
-from app.models.knowledge_graph_edge import KnowledgeGraphEdge
+import pytest
+
 from app.models.creator_knowledge_node import CreatorKnowledgeNode
-from app.repositories.intelligence_v2.knowledge_graph_edge_repository import KnowledgeGraphEdgeRepository
-from app.services.intelligence_v2.knowledge_graph_v2_service import KnowledgeGraphV2Service
-
+from app.models.knowledge_graph_edge import KnowledgeGraphEdge
+from app.repositories.intelligence_v2.knowledge_graph_edge_repository import (
+    KnowledgeGraphEdgeRepository,
+)
+from app.services.intelligence_v2.knowledge_graph_v2_service import (
+    KnowledgeGraphV2Service,
+)
 
 # ============================================================
 # KnowledgeGraphEdge Model
@@ -165,7 +169,7 @@ class TestKnowledgeGraphEdgeRepository:
         assert len(remaining) == 0
 
     def test_get_outgoing_edges(self, db, sample_user):
-        edges = self._create_edges(db, sample_user.id, count=3)
+        self._create_edges(db, sample_user.id, count=3)
         outgoing = KnowledgeGraphEdgeRepository.get_outgoing_edges(
             db, sample_user.id, "topic", "topic_0",
         )

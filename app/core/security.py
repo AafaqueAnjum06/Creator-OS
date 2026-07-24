@@ -1,14 +1,9 @@
 import secrets
-from datetime import datetime
-from datetime import timedelta
-from datetime import timezone
+from datetime import datetime, timedelta, timezone
 
 import jwt
-from jwt.exceptions import InvalidTokenError
 
 from app.core.config import settings
-
-
 from app.core.logger import logger
 
 

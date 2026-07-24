@@ -1,8 +1,6 @@
 from sqlalchemy.orm import Session
 
-from app.models.video_analytics import (
-    VideoAnalytics
-)
+from app.models.video_analytics import VideoAnalytics
 
 
 class AnalyticsRepository:

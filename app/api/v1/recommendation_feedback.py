@@ -1,14 +1,10 @@
-from fastapi import APIRouter
-from fastapi import Depends
-from fastapi import HTTPException
-
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
-
 from sqlalchemy.orm import Session
 
-from app.api.dependencies import get_db, get_current_user
-from app.schemas.user import CurrentUser
+from app.api.dependencies import get_current_user, get_db
 from app.schemas.common import SuccessResponse
+from app.schemas.user import CurrentUser
 from app.services.recommendation_feedback_service import (
     RecommendationFeedbackService,
 )

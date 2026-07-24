@@ -13,19 +13,7 @@ Simulates a complete new user lifecycle:
 9. Insights and recommendations
 """
 
-import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session
 
-from app.main import app
-from app.api.dependencies import get_db, get_current_user
-from app.core.security import create_access_token
-from app.models.user import User
-from app.repositories.user_repository import UserRepository
-from app.repositories.channel_repository import ChannelRepository
-from app.repositories.creator_features_repository import CreatorFeaturesRepository
-from app.repositories.ai_insight_repository import AIInsightRepository
-from app.repositories.recommendation_repository import RecommendationRepository
 from app.repositories.creator_score_repository import CreatorScoreRepository
 
 
@@ -119,8 +107,8 @@ class TestUserJourney:
 
     def test_rate_limiter_instantiated(self):
         """Rate limiter is configured."""
-        from app.main import rate_limiter
         from app.core.config import settings
+        from app.main import rate_limiter
         assert rate_limiter is not None
         assert settings.RATE_LIMIT_REQUESTS == 100
         assert settings.RATE_LIMIT_WINDOW == 120

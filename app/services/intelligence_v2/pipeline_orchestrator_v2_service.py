@@ -6,23 +6,57 @@ import sqlalchemy as sa
 from sqlalchemy.orm import Session
 
 from app.core.logger import logger
-from app.services.intelligence_v2.feature_extraction_v2 import FeatureExtractionEngineV2, FEATURE_EXTRACTION_VERSION
-from app.services.intelligence_v2.creator_dna_v2_service import CreatorDNAV2Service, DNA_VERSION
-from app.services.intelligence_v2.knowledge_graph_v2_service import KnowledgeGraphV2Service, GRAPH_VERSION
-from app.services.intelligence_v2.decision_engine_v2_service import DecisionEngineV2Service, DECISION_ENGINE_VERSION
-from app.services.intelligence_v2.prediction_platform_service import PredictionPlatformService, PREDICTION_PLATFORM_VERSION
-from app.services.intelligence_v2.evidence_engine_v2_service import EvidenceEngineV2Service, EVIDENCE_VERSION
-from app.services.intelligence_v2.experiment_platform_service import ExperimentPlatformService, EXPERIMENT_PLATFORM_VERSION
-from app.services.intelligence_v2.continuous_learning_service import ContinuousLearningService, CONTINUOUS_LEARNING_VERSION
-from app.services.intelligence_v2.autonomous_strategist_service import AutonomousStrategistService, AUTONOMOUS_VERSION
-from app.services.intelligence_v2.executive_intelligence_v2_service import ExecutiveIntelligenceV2Service, EXECUTIVE_INTELLIGENCE_VERSION
-from app.services.intelligence_v2.validation_framework_service import ValidationFrameworkService, VALIDATION_FRAMEWORK_VERSION
-from app.services.intelligence_v2.pipeline_versioning_service import PipelineVersioningService
-from app.services.intelligence_v2.feature_store_service import FeatureStoreService
-from app.services.intelligence_v2.evidence_database_service import EvidenceDatabaseService
-from app.repositories.channel_repository import ChannelRepository
 from app.models.video import Video
 from app.models.video_analytics import VideoAnalytics
+from app.repositories.channel_repository import ChannelRepository
+from app.services.intelligence_v2.autonomous_strategist_service import (
+    AUTONOMOUS_VERSION,
+)
+from app.services.intelligence_v2.continuous_learning_service import (
+    CONTINUOUS_LEARNING_VERSION,
+)
+from app.services.intelligence_v2.creator_dna_v2_service import (
+    DNA_VERSION,
+    CreatorDNAV2Service,
+)
+from app.services.intelligence_v2.decision_engine_v2_service import (
+    DECISION_ENGINE_VERSION,
+    DecisionEngineV2Service,
+)
+from app.services.intelligence_v2.evidence_database_service import (
+    EvidenceDatabaseService,
+)
+from app.services.intelligence_v2.evidence_engine_v2_service import (
+    EVIDENCE_VERSION,
+    EvidenceEngineV2Service,
+)
+from app.services.intelligence_v2.executive_intelligence_v2_service import (
+    EXECUTIVE_INTELLIGENCE_VERSION,
+    ExecutiveIntelligenceV2Service,
+)
+from app.services.intelligence_v2.experiment_platform_service import (
+    EXPERIMENT_PLATFORM_VERSION,
+    ExperimentPlatformService,
+)
+from app.services.intelligence_v2.feature_extraction_v2 import (
+    FEATURE_EXTRACTION_VERSION,
+    FeatureExtractionEngineV2,
+)
+from app.services.intelligence_v2.feature_store_service import FeatureStoreService
+from app.services.intelligence_v2.knowledge_graph_v2_service import (
+    GRAPH_VERSION,
+    KnowledgeGraphV2Service,
+)
+from app.services.intelligence_v2.pipeline_versioning_service import (
+    PipelineVersioningService,
+)
+from app.services.intelligence_v2.prediction_platform_service import (
+    PREDICTION_PLATFORM_VERSION,
+    PredictionPlatformService,
+)
+from app.services.intelligence_v2.validation_framework_service import (
+    VALIDATION_FRAMEWORK_VERSION,
+)
 
 PIPELINE_ORCHESTRATOR_VERSION = "2.1"
 
@@ -150,7 +184,7 @@ class PipelineOrchestratorV2Service:
                     db, execution_id, stage, stage_results[stage],
                 )
             except Exception as e:
-                error_msg = f"{stage}: {str(e)}"
+                error_msg = f"{stage}: {e!s}"
                 errors.append(error_msg)
                 stage_results[stage] = {"status": "failed", "error": str(e)}
                 try:
@@ -253,7 +287,7 @@ class PipelineOrchestratorV2Service:
                 PipelineVersioningService.mark_stage_complete(db, execution_id, stage, stage_results[stage])
             except Exception as e:
                 savepoint.rollback()
-                errors.append(f"{stage}: {str(e)}")
+                errors.append(f"{stage}: {e!s}")
                 stage_results[stage] = {"status": "failed", "error": str(e)}
                 PipelineVersioningService.mark_stage_failed(db, execution_id, stage, str(e))
 

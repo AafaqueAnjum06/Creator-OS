@@ -3,7 +3,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.models.feature_store_record import FeatureStoreRecord, FeatureLineageRecord
+from app.models.feature_store_record import FeatureLineageRecord, FeatureStoreRecord
 
 
 class FeatureStoreRepository:
@@ -169,7 +169,7 @@ class FeatureStoreRepository:
         max_age_hours: int = 24,
     ) -> list[FeatureStoreRecord]:
         cutoff = datetime.now(timezone.utc).replace(tzinfo=None) - __import__("datetime").timedelta(hours=max_age_hours)
-        latest_per_name = (
+        (
             db.query(
                 FeatureStoreRecord.feature_name,
                 FeatureStoreRecord.computed_at,
@@ -179,7 +179,6 @@ class FeatureStoreRepository:
             )
             .subquery()
         )
-        from sqlalchemy import func
         return (
             db.query(FeatureStoreRecord)
             .filter(
@@ -194,7 +193,6 @@ class FeatureStoreRepository:
         db: Session,
         creator_id: int,
     ) -> list[str]:
-        from sqlalchemy import func
         results = (
             db.query(FeatureStoreRecord.feature_name)
             .filter(FeatureStoreRecord.creator_id == creator_id)

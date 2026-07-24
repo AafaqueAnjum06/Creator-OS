@@ -1,6 +1,5 @@
-from app.schemas.user import CurrentUser
 from app.repositories.user_repository import UserRepository
-from app.utils.encryption import encrypt_token
+from app.schemas.user import CurrentUser
 
 
 def test_current_user_does_not_expose_refresh_token(db):

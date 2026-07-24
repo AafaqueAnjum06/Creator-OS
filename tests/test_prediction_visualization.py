@@ -1,5 +1,5 @@
-from datetime import datetime, timezone, timedelta
-from unittest.mock import patch, MagicMock, PropertyMock
+from datetime import datetime, timedelta, timezone
+from unittest.mock import MagicMock, PropertyMock, patch
 
 from app.models.video import Video
 from app.services.prediction_visualization_service import PredictionVisualizationService

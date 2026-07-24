@@ -1,6 +1,6 @@
 import statistics
-from collections import defaultdict, Counter
-from datetime import datetime, timezone, timedelta
+from collections import Counter, defaultdict
+from datetime import datetime, timezone
 from typing import Any
 
 from sqlalchemy.orm import Session
@@ -8,12 +8,10 @@ from sqlalchemy.orm import Session
 from app.core.logger import logger
 from app.models.video import Video
 from app.models.video_analytics import VideoAnalytics
-from app.models.video_intelligence import VideoIntelligence
-from app.models.video_transcript_intelligence import VideoTranscriptIntelligence
-from app.repositories.video_repository import VideoRepository
-from app.repositories.analytics_repository import AnalyticsRepository
 from app.repositories.video_intelligence_repository import VideoIntelligenceRepository
-from app.repositories.video_transcript_intelligence_repository import VideoTranscriptIntelligenceRepository
+from app.repositories.video_transcript_intelligence_repository import (
+    VideoTranscriptIntelligenceRepository,
+)
 
 FEATURE_EXTRACTION_VERSION = "2.0"
 

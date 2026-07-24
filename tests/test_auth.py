@@ -1,4 +1,3 @@
-import pytest
 
 
 def test_get_me_authenticated(client, sample_user):

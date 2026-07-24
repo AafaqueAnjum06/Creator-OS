@@ -13,16 +13,14 @@ The fix uses a time window:
 
 If a future change reverts to exact matching, these tests MUST fail.
 """
-import pytest
 from datetime import datetime, timedelta, timezone
 
-from app.repositories.ai_insight_repository import AIInsightRepository
-from app.repositories.recommendation_repository import RecommendationRepository
+import pytest
+
 from app.models.ai_insight import AIInsight
 from app.models.recommendation import Recommendation
-from app.models.channel import Channel
-from app.models.video import Video
-from app.models.video_analytics import VideoAnalytics
+from app.repositories.ai_insight_repository import AIInsightRepository
+from app.repositories.recommendation_repository import RecommendationRepository
 
 
 @pytest.fixture
@@ -163,7 +161,7 @@ class TestBatchQueryRegression:
 
         # First batch results
         first_batch = AIInsightRepository.get_latest_batch(db, user_id)
-        first_count = len(first_batch)
+        len(first_batch)
 
         # Create a second batch with a later timestamp
         later_time = datetime(2026, 7, 2, 10, 0, 0, tzinfo=timezone.utc)

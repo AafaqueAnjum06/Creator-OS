@@ -1,7 +1,8 @@
+
 import pytest
-from unittest.mock import patch
-from app.services.sync_service import SyncService
+
 from app.models.channel import Channel
+from app.services.sync_service import SyncService
 
 
 def test_sync_analytics_no_channel(db, sample_user):

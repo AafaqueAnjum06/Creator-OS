@@ -1,21 +1,19 @@
 import statistics
 from collections import defaultdict
-from datetime import datetime, timezone, timedelta
-from typing import Any
+from datetime import datetime, timezone
 
 from sqlalchemy.orm import Session
 
 from app.core.logger import logger
+from app.models.creator_features import CreatorFeatures
 from app.models.video import Video
 from app.models.video_analytics import VideoAnalytics
-from app.models.channel import Channel
-from app.models.creator_features import CreatorFeatures
-from app.models.video_intelligence import VideoIntelligence
-from app.models.creator_knowledge_node import CreatorKnowledgeNode
-from app.repositories.creator_decision_scores_repository import CreatorDecisionScoresRepository
 from app.repositories.channel_repository import ChannelRepository
-from app.repositories.video_intelligence_repository import VideoIntelligenceRepository
+from app.repositories.creator_decision_scores_repository import (
+    CreatorDecisionScoresRepository,
+)
 from app.repositories.creator_knowledge_repository import CreatorKnowledgeRepository
+from app.repositories.video_intelligence_repository import VideoIntelligenceRepository
 
 
 class DecisionEngineService:
@@ -29,9 +27,9 @@ class DecisionEngineService:
 
         channels = ChannelRepository.get_all_by_user_id(db, creator_id)
         videos = DecisionEngineService._get_videos_with_analytics(db, channels)
-        features = DecisionEngineService._get_features(db, creator_id)
+        DecisionEngineService._get_features(db, creator_id)
         intelligence = VideoIntelligenceRepository.get_by_user_id(db, creator_id, limit=500)
-        knowledge = CreatorKnowledgeRepository.get_by_creator_id(db, creator_id, limit=200)
+        CreatorKnowledgeRepository.get_by_creator_id(db, creator_id, limit=200)
 
         if not videos:
             scores = DecisionEngineService._empty_scores()
@@ -678,7 +676,7 @@ class DecisionEngineService:
             return {"score": 0.0, "explanation": "no_view_data"}
 
         long_form = [v for v in videos if v["duration"] and v["duration"] >= 480]
-        short_form = [v for v in videos if v["duration"] and v["duration"] < 480]
+        [v for v in videos if v["duration"] and v["duration"] < 480]
 
         long_views = sum(v["views"] for v in long_form) if long_form else 0
         total_long_views = long_views
@@ -687,7 +685,7 @@ class DecisionEngineService:
         estimated_rpm = 1.0
         estimated_revenue = (total_long_views / 1000) * estimated_rpm
 
-        avg_revenue_per_video = estimated_revenue / max(len(long_form), 1) if long_form else 0
+        estimated_revenue / max(len(long_form), 1) if long_form else 0
         score = min(estimated_revenue / 1000, 1.0)
 
         return {

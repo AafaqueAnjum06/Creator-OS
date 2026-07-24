@@ -1,8 +1,6 @@
 from sqlalchemy.orm import Session
 
-from app.repositories.snapshot_repository import (
-    SnapshotRepository
-)
+from app.repositories.snapshot_repository import SnapshotRepository
 
 
 class SnapshotService:
@@ -24,14 +22,12 @@ class SnapshotService:
             )
         )
 
-        if latest:
-
-            if (
-                latest.views == views
-                and latest.likes == likes
-                and latest.comments == comments
-            ):
-                return None
+        if latest and (
+            latest.views == views
+            and latest.likes == likes
+            and latest.comments == comments
+        ):
+            return None
 
         return SnapshotRepository.create(
             db=db,

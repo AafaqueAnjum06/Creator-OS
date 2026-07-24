@@ -1,6 +1,5 @@
 import statistics
 from datetime import datetime, timezone
-from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -10,10 +9,11 @@ from app.models.video import Video
 from app.models.video_analytics import VideoAnalytics
 from app.repositories.creator_experiment_repository import CreatorExperimentRepository
 from app.repositories.creator_knowledge_repository import CreatorKnowledgeRepository
-from app.repositories.creator_recommendation_repository import CreatorRecommendationRepository
+from app.repositories.creator_recommendation_repository import (
+    CreatorRecommendationRepository,
+)
 from app.services.creator_memory_service import CreatorMemoryService
 from app.services.pattern_detection_service import _get_recency_days
-
 
 MIN_ANALYTICS_FOR_BASELINE = 3
 DEFAULT_CONFIDENCE = 0.5

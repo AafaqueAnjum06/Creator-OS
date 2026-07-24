@@ -1,12 +1,10 @@
 from datetime import datetime, timedelta, timezone
 
-import pytest
-
 from app.models.recommendation import Recommendation
-from app.repositories.recommendation_repository import RecommendationRepository
 from app.repositories.recommendation_feedback_repository import (
     RecommendationFeedbackRepository,
 )
+from app.repositories.recommendation_repository import RecommendationRepository
 from app.services.recommendation_feedback_service import (
     RecommendationFeedbackService,
 )
@@ -223,13 +221,11 @@ class TestServiceDedup:
     def test_generate_recommendations_skips_deterministic_duplicates(
         self, db, sample_user,
     ):
+        from unittest.mock import MagicMock, patch
+
         from app.services.ai_engine.recommendation_service import (
             RecommendationService,
         )
-        from app.services.intelligence_recommendation_service import (
-            IntelligenceRecommendationService,
-        )
-        from unittest.mock import patch, MagicMock
 
         mock_rec = MagicMock()
         mock_rec.title = "Test recommendation"

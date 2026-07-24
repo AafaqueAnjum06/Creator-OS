@@ -1,14 +1,12 @@
 import hashlib
-from datetime import datetime, timezone
 
-from sqlalchemy.orm import Session
 from sqlalchemy import func
+from sqlalchemy.orm import Session
 
 from app.core.logger import logger
-from app.core.config import settings
+from app.models.channel import Channel
 from app.models.video import Video
 from app.models.video_analytics import VideoAnalytics
-from app.models.channel import Channel
 from app.repositories.video_intelligence_repository import (
     VideoIntelligenceRepository,
 )
@@ -158,8 +156,8 @@ def _get_channel_avg_views(db: Session, channel_id: int) -> float:
 
 
 def _get_niche_for_channel(db: Session, channel_id: int) -> str | None:
-    from app.models.creator_features import CreatorFeatures
     from app.models.channel import Channel
+    from app.models.creator_features import CreatorFeatures
 
     channel = (
         db.query(Channel.user_id)

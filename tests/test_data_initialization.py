@@ -1,10 +1,9 @@
-import pytest
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
 
-from app.services.data_initialization_service import DataInitializationService
+from app.models.channel import Channel
 from app.repositories.channel_repository import ChannelRepository
 from app.repositories.user_repository import UserRepository
-from app.models.channel import Channel
+from app.services.data_initialization_service import DataInitializationService
 
 
 def _setup_refresh_token(db, sample_user):

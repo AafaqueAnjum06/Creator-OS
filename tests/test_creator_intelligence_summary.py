@@ -1,18 +1,14 @@
-import pytest
 
-from app.models.creator_profile_intelligence import CreatorProfileIntelligence
 from app.models.creator_intelligence_summary import CreatorIntelligenceSummary
-from app.repositories.creator_profile_intelligence_repository import (
-    CreatorProfileIntelligenceRepository,
-)
 from app.repositories.creator_intelligence_summary_repository import (
     CreatorIntelligenceSummaryRepository,
 )
+from app.repositories.creator_profile_intelligence_repository import (
+    CreatorProfileIntelligenceRepository,
+)
 from app.services.creator_intelligence_summary_service import (
     CreatorIntelligenceSummaryService,
-    _compute_profile_hash,
 )
-
 
 SAMPLE_PROFILE_DATA = {
     "audience": {

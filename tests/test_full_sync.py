@@ -1,7 +1,9 @@
+from unittest.mock import patch
+
 import pytest
-from unittest.mock import patch, MagicMock
-from app.services.full_sync_service import FullSyncService
+
 from app.models.channel import Channel
+from app.services.full_sync_service import FullSyncService
 
 
 def test_sync_user_no_refresh_token(db, sample_user):
@@ -15,9 +17,8 @@ def test_sync_user_rolls_back_on_failure(db, sample_user):
     with patch(
         "app.services.full_sync_service.UserRepository.get_refresh_token",
         return_value=None
-    ):
-        with pytest.raises(Exception):
-            FullSyncService.sync_user(db, sample_user.id)
+    ), pytest.raises(Exception):
+        FullSyncService.sync_user(db, sample_user.id)
 
 
 def test_sync_user_demo_channel_skips_youtube(db, sample_user):

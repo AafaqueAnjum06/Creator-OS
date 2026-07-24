@@ -1,17 +1,16 @@
-from datetime import datetime, timezone
-from typing import Any
 
 from sqlalchemy.orm import Session
 
 from app.core.logger import logger
-from app.models.creator_recommendation import CreatorRecommendation
-from app.models.creator_knowledge_node import CreatorKnowledgeNode
-from app.repositories.creator_recommendation_repository import CreatorRecommendationRepository
+from app.repositories.creator_decision_scores_repository import (
+    CreatorDecisionScoresRepository,
+)
 from app.repositories.creator_knowledge_repository import CreatorKnowledgeRepository
-from app.repositories.creator_decision_scores_repository import CreatorDecisionScoresRepository
+from app.repositories.creator_recommendation_repository import (
+    CreatorRecommendationRepository,
+)
 from app.services.decision_engine_service import DecisionEngineService
 from app.services.evidence_engine_service import EvidenceEngineService
-from app.services.creator_experiment_service import CreatorExperimentService
 
 
 class IntelligenceRecommendationService:
@@ -155,7 +154,7 @@ class IntelligenceRecommendationService:
 
         if gap_score > 0.3 and missing:
             for fmt in missing[:2]:
-                evidence = EvidenceEngineService.get_evidence_for_format(db, creator_id, fmt, limit=3)
+                EvidenceEngineService.get_evidence_for_format(db, creator_id, fmt, limit=3)
                 fmt_score = min(gap_score + 0.1, 1.0)
 
                 recs.append({
@@ -345,7 +344,6 @@ class IntelligenceRecommendationService:
 
             supporting = []
             for vid in (node.supporting_video_ids or [])[:3]:
-                from sqlalchemy.orm import Session
                 from app.models.video import Video
                 from app.models.video_analytics import VideoAnalytics
                 video = db.query(Video).filter(Video.id == vid).first()

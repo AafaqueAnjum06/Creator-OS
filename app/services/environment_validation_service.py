@@ -4,8 +4,8 @@ Startup validation service for production configuration.
 Fails fast if critical environment variables or configurations are missing/invalid.
 """
 
-import sys
 import os
+import sys
 from urllib.parse import urlparse
 
 from app.core.config import settings

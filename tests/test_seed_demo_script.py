@@ -1,14 +1,11 @@
-import argparse
 import os
-import pytest
-from unittest.mock import patch, MagicMock
 
+import pytest
+
+from app.models.user import User
 from app.models.video import Video
 from app.models.video_analytics import VideoAnalytics
 from app.models.video_analytics_snapshot import VideoAnalyticsSnapshot
-from app.models.channel import Channel
-from app.models.user import User
-
 
 SCRIPT_PATH = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -78,7 +75,7 @@ class TestSeedScript:
         video_data = self._gen(seed_module, fake_channel, 60, 42)
 
         high_views = [vd["views"] for vd in video_data if vd["tier"] == "high"]
-        avg_views = [vd["views"] for vd in video_data if vd["tier"] == "avg"]
+        [vd["views"] for vd in video_data if vd["tier"] == "avg"]
         low_views = [vd["views"] for vd in video_data if vd["tier"] == "low"]
 
         assert all(h >= 5000 for h in high_views)

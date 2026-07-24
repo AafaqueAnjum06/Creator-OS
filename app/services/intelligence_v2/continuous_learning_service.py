@@ -1,7 +1,4 @@
-import statistics
-from collections import defaultdict
 from datetime import datetime, timezone
-from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -9,21 +6,24 @@ from app.core.logger import logger
 from app.models.channel import Channel
 from app.models.video import Video
 from app.models.video_analytics import VideoAnalytics
-from app.models.video_intelligence import VideoIntelligence
-from app.models.creator_knowledge_node import CreatorKnowledgeNode
-from app.models.creator_features import CreatorFeatures
-from app.models.creator_memory import CreatorMemory
+from app.repositories.creator_decision_scores_repository import (
+    CreatorDecisionScoresRepository,
+)
 from app.repositories.creator_dna_repository import CreatorDNARepository
-from app.repositories.creator_decision_scores_repository import CreatorDecisionScoresRepository
-from app.repositories.creator_knowledge_repository import CreatorKnowledgeRepository
-from app.repositories.creator_features_repository import CreatorFeaturesRepository
-from app.repositories.creator_memory_repository import CreatorMemoryRepository
-from app.services.intelligence_v2.feature_extraction_v2 import FeatureExtractionEngineV2
 from app.services.intelligence_v2.creator_dna_v2_service import CreatorDNAV2Service
-from app.services.intelligence_v2.decision_engine_v2_service import DecisionEngineV2Service
-from app.services.intelligence_v2.knowledge_graph_v2_service import KnowledgeGraphV2Service
-from app.services.intelligence_v2.prediction_platform_service import PredictionPlatformService
-from app.services.intelligence_v2.experiment_platform_service import ExperimentPlatformService
+from app.services.intelligence_v2.decision_engine_v2_service import (
+    DecisionEngineV2Service,
+)
+from app.services.intelligence_v2.experiment_platform_service import (
+    ExperimentPlatformService,
+)
+from app.services.intelligence_v2.feature_extraction_v2 import FeatureExtractionEngineV2
+from app.services.intelligence_v2.knowledge_graph_v2_service import (
+    KnowledgeGraphV2Service,
+)
+from app.services.intelligence_v2.prediction_platform_service import (
+    PredictionPlatformService,
+)
 
 CONTINUOUS_LEARNING_VERSION = "2.0"
 

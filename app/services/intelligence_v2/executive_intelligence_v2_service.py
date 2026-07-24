@@ -5,12 +5,24 @@ from sqlalchemy.orm import Session
 
 from app.core.logger import logger
 from app.repositories.channel_repository import ChannelRepository
-from app.repositories.creator_decision_scores_repository import CreatorDecisionScoresRepository
-from app.services.intelligence_v2.autonomous_strategist_service import AutonomousStrategistService
-from app.services.intelligence_v2.prediction_platform_service import PredictionPlatformService
-from app.services.intelligence_v2.evidence_engine_v2_service import EvidenceEngineV2Service
-from app.services.intelligence_v2.decision_engine_v2_service import DecisionEngineV2Service
-from app.services.intelligence_v2.validation_framework_service import ValidationFrameworkService
+from app.repositories.creator_decision_scores_repository import (
+    CreatorDecisionScoresRepository,
+)
+from app.services.intelligence_v2.autonomous_strategist_service import (
+    AutonomousStrategistService,
+)
+from app.services.intelligence_v2.decision_engine_v2_service import (
+    DecisionEngineV2Service,
+)
+from app.services.intelligence_v2.evidence_engine_v2_service import (
+    EvidenceEngineV2Service,
+)
+from app.services.intelligence_v2.prediction_platform_service import (
+    PredictionPlatformService,
+)
+from app.services.intelligence_v2.validation_framework_service import (
+    ValidationFrameworkService,
+)
 
 EXECUTIVE_INTELLIGENCE_VERSION = "2.0"
 

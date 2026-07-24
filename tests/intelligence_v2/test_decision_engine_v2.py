@@ -1,8 +1,9 @@
-import pytest
 from datetime import datetime, timezone
-from unittest.mock import Mock, patch
+from unittest.mock import Mock
 
-from app.services.intelligence_v2.decision_engine_v2_service import DecisionEngineV2Service
+from app.services.intelligence_v2.decision_engine_v2_service import (
+    DecisionEngineV2Service,
+)
 
 
 class TestDecisionEngineV2Service:
@@ -118,7 +119,7 @@ class TestDecisionEngineV2Service:
         assert result["score"] == 0.0
 
     def test_score_definitions_are_documented(self):
-        for key, definition in DecisionEngineV2Service.SCORE_DEFINITIONS.items():
+        for definition in DecisionEngineV2Service.SCORE_DEFINITIONS.values():
             assert "formula" in definition
             assert "inputs" in definition
             assert "range" in definition

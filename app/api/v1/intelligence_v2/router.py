@@ -1,7 +1,13 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from app.api.dependencies import get_db, get_current_user, verify_channel_access
+from app.api.dependencies import get_current_user, get_db, verify_channel_access
+from app.services.intelligence_v2.autonomous_strategist_service import (
+    AutonomousStrategistService,
+)
+from app.services.intelligence_v2.competitive_intelligence_service import (
+    CompetitiveIntelligenceService,
+)
 from app.services.intelligence_v2.executive_intelligence_v2_service import (
     ExecutiveIntelligenceV2Service,
 )
@@ -10,12 +16,6 @@ from app.services.intelligence_v2.pipeline_orchestrator_v2_service import (
 )
 from app.services.intelligence_v2.validation_framework_service import (
     ValidationFrameworkService,
-)
-from app.services.intelligence_v2.autonomous_strategist_service import (
-    AutonomousStrategistService,
-)
-from app.services.intelligence_v2.competitive_intelligence_service import (
-    CompetitiveIntelligenceService,
 )
 
 router = APIRouter(prefix="/api/v1/intelligence-v2", tags=["intelligence-v2"])

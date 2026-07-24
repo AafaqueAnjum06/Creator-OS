@@ -1,4 +1,3 @@
-import pytest
 
 
 def test_refresh_token_not_logged():
@@ -8,7 +7,7 @@ def test_refresh_token_not_logged():
     """
     import logging
     from io import StringIO
-    from app.core.logger import logger
+
 
     # Capture log output
     log_stream = StringIO()

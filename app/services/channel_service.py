@@ -1,8 +1,6 @@
 from sqlalchemy.orm import Session
 
-from app.repositories.channel_repository import (
-    ChannelRepository
-)
+from app.repositories.channel_repository import ChannelRepository
 
 
 class ChannelService:

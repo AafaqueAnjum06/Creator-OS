@@ -25,7 +25,7 @@ export default function VideosPage() {
   const videos = useMemo(() => videoData?.items || [], [videoData]);
 
   const avgMetrics = useMemo(() => {
-    if (videos.length === 0) return { views: 0, likes: 0, comments: 0, engagementRate: 0 };
+    if (videos.length === 0) {return { views: 0, likes: 0, comments: 0, engagementRate: 0 };}
     const totalViews = videos.reduce((s, v) => s + (v.views || 0), 0);
     const totalLikes = videos.reduce((s, v) => s + (v.likes || 0), 0);
     const totalComments = videos.reduce((s, v) => s + (v.comments || 0), 0);
@@ -38,12 +38,12 @@ export default function VideosPage() {
   }, [videos]);
 
   function getPerformanceBadge(video: { views?: number; likes?: number; comments?: number }): { label: string; variant: 'default' | 'secondary' | 'outline' | 'destructive' } | null {
-    if (!video.views || avgMetrics.views === 0) return null;
+    if (!video.views || avgMetrics.views === 0) {return null;}
     const viewRatio = video.views / avgMetrics.views;
     const videoEngagement = video.views > 0 ? ((video.likes || 0) + (video.comments || 0)) / video.views * 100 : 0;
-    if (viewRatio > 1.5 && videoEngagement > avgMetrics.engagementRate) return { label: 'Top Performer', variant: 'default' };
-    if (viewRatio > 1.2) return { label: 'Above Average', variant: 'secondary' };
-    if (viewRatio < 0.5) return { label: 'Underperforming', variant: 'destructive' };
+    if (viewRatio > 1.5 && videoEngagement > avgMetrics.engagementRate) {return { label: 'Top Performer', variant: 'default' };}
+    if (viewRatio > 1.2) {return { label: 'Above Average', variant: 'secondary' };}
+    if (viewRatio < 0.5) {return { label: 'Underperforming', variant: 'destructive' };}
     return null;
   }
 

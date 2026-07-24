@@ -1,16 +1,14 @@
-import pytest
-from datetime import datetime, timezone
-from unittest.mock import patch
+from datetime import datetime
 
-from app.models.creator_recommendation import CreatorRecommendation
-from app.models.creator_knowledge_node import CreatorKnowledgeNode
+import pytest
+
 from app.models.creator_experiment import CreatorExperiment
+from app.models.creator_recommendation import CreatorRecommendation
+from app.repositories.creator_knowledge_repository import CreatorKnowledgeRepository
 from app.repositories.creator_recommendation_repository import (
     CreatorRecommendationRepository,
 )
-from app.repositories.creator_knowledge_repository import CreatorKnowledgeRepository
 from app.services.creator_recommendation_service import CreatorRecommendationService
-
 
 # ============================================================
 # Fixtures
@@ -127,7 +125,7 @@ class TestCreatorRecommendationRepository:
             db, creator_id=sample_user.id, recommendation_type="content_strategy",
             title="A", status="generated",
         )
-        r2 = CreatorRecommendationRepository.create(
+        CreatorRecommendationRepository.create(
             db, creator_id=sample_user.id, recommendation_type="winning_pattern",
             title="B", status="accepted",
         )
@@ -152,7 +150,7 @@ class TestCreatorRecommendationRepository:
         assert pending[0].title == "A"
 
     def test_get_accepted_recommendations(self, db, sample_user):
-        r1 = CreatorRecommendationRepository.create(
+        CreatorRecommendationRepository.create(
             db, creator_id=sample_user.id, recommendation_type="content_strategy",
             title="A", status="generated",
         )
@@ -355,7 +353,7 @@ class TestGenerateRecommendations:
         for _ in range(20):
             CreatorRecommendationRepository.create(
                 db, creator_id=sample_user.id, recommendation_type="content_strategy",
-                title=f"Existing rec", status="generated",
+                title="Existing rec", status="generated",
             )
 
         recs = CreatorRecommendationService.generate_for_creator(db, sample_user.id)

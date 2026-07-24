@@ -6,13 +6,15 @@ import sqlalchemy as sa
 from sqlalchemy.orm import Session
 
 from app.core.logger import logger
+from app.models.creator_knowledge_node import CreatorKnowledgeNode
+from app.models.knowledge_graph_edge import KnowledgeGraphEdge
 from app.models.video_analytics import VideoAnalytics
 from app.models.video_intelligence import VideoIntelligence
 from app.models.video_transcript_intelligence import VideoTranscriptIntelligence
-from app.models.creator_knowledge_node import CreatorKnowledgeNode
-from app.models.knowledge_graph_edge import KnowledgeGraphEdge
 from app.repositories.creator_knowledge_repository import CreatorKnowledgeRepository
-from app.repositories.intelligence_v2.knowledge_graph_edge_repository import KnowledgeGraphEdgeRepository
+from app.repositories.intelligence_v2.knowledge_graph_edge_repository import (
+    KnowledgeGraphEdgeRepository,
+)
 from app.repositories.video_intelligence_repository import VideoIntelligenceRepository
 from app.services.pattern_detection_service import PatternDetectionService
 
@@ -75,7 +77,7 @@ class KnowledgeGraphV2Service:
                 creator_id, node_count, limit_nodes,
             )
         existing_nodes = CreatorKnowledgeRepository.get_by_creator_id(db, creator_id, limit=limit_nodes)
-        node_map = {n.id: n for n in existing_nodes}
+        {n.id: n for n in existing_nodes}
 
         stats = {"nodes_created": 0, "nodes_updated": 0, "relationships_inferred": 0, "edges_created": 0}
 

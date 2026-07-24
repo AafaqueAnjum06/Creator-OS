@@ -1,22 +1,17 @@
 import statistics
-from collections import defaultdict
-from datetime import datetime, timezone
-from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.core.logger import logger
 from app.models.channel import Channel
+from app.models.creator_features import CreatorFeatures
 from app.models.video import Video
 from app.models.video_analytics import VideoAnalytics
 from app.models.video_intelligence import VideoIntelligence
-from app.models.video_transcript_intelligence import VideoTranscriptIntelligence
-from app.models.creator_features import CreatorFeatures
-from app.models.creator_knowledge_node import CreatorKnowledgeNode
-from app.repositories.creator_decision_scores_repository import CreatorDecisionScoresRepository
-from app.services.evidence_engine_service import EvidenceEngineService
+from app.repositories.creator_decision_scores_repository import (
+    CreatorDecisionScoresRepository,
+)
 from app.services.decision_engine_service import DecisionEngineService
-
+from app.services.evidence_engine_service import EvidenceEngineService
 
 IDEA_CATEGORIES = {
     "tutorial": {
@@ -193,7 +188,7 @@ class IdeasEngineService:
 
             niche = features.get("niche", "content creation")
             video_count = opp.get("video_count", 0)
-            series_number = video_count + 1
+            video_count + 1
 
             working_titles = [
                 f"{topic}: The Complete Guide for {niche} Beginners",
@@ -407,9 +402,8 @@ class IdeasEngineService:
         difficulties = expansion.get("difficulty_levels", [])
         niche = features.get("niche", "content creation")
 
-        target_segment = "broader audience"
         if segments:
-            target_segment = segments[0]
+            segments[0]
 
         target_diff = "beginner"
         if "beginner" in difficulties and "intermediate" not in difficulties:

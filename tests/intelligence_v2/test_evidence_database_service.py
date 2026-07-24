@@ -1,7 +1,9 @@
-import pytest
 
-from app.services.intelligence_v2.evidence_database_service import EvidenceDatabaseService, REQUIRED_EVIDENCE_TYPES
 from app.models.evidence_record import EvidenceCompletenessLog
+from app.services.intelligence_v2.evidence_database_service import (
+    REQUIRED_EVIDENCE_TYPES,
+    EvidenceDatabaseService,
+)
 
 
 class TestEvidenceDatabaseService:

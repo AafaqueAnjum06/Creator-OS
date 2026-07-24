@@ -1,22 +1,18 @@
 import statistics
 from collections import defaultdict
 from datetime import datetime, timezone
-from typing import Any
 
 from sqlalchemy.orm import Session
 
 from app.core.logger import logger
-from app.models.video import Video
-from app.models.video_analytics import VideoAnalytics
-from app.models.channel import Channel
 from app.models.creator_features import CreatorFeatures
-from app.models.video_intelligence import VideoIntelligence
-from app.models.creator_knowledge_node import CreatorKnowledgeNode
-from app.repositories.creator_decision_scores_repository import CreatorDecisionScoresRepository
-from app.repositories.video_repository import VideoRepository
 from app.repositories.analytics_repository import AnalyticsRepository
 from app.repositories.channel_repository import ChannelRepository
+from app.repositories.creator_decision_scores_repository import (
+    CreatorDecisionScoresRepository,
+)
 from app.repositories.video_intelligence_repository import VideoIntelligenceRepository
+from app.repositories.video_repository import VideoRepository
 
 DECISION_ENGINE_VERSION = "2.0"
 
@@ -155,7 +151,7 @@ class DecisionEngineV2Service:
     def compute_all_scores(db: Session, creator_id: int) -> dict:
         channels = ChannelRepository.get_all_by_user_id(db, creator_id)
         videos = DecisionEngineV2Service._get_videos_with_analytics(db, channels)
-        features = DecisionEngineV2Service._get_features(db, creator_id)
+        DecisionEngineV2Service._get_features(db, creator_id)
         intelligence = VideoIntelligenceRepository.get_by_user_id(db, creator_id, limit=500)
 
         if not videos:
@@ -199,7 +195,7 @@ class DecisionEngineV2Service:
 
     @staticmethod
     def _empty_scores() -> dict:
-        return {k: {"score": 0.0, "explanation": "insufficient_data", "formula": "", "inputs_used": [], "algorithm_version": DECISION_ENGINE_VERSION} for k in DecisionEngineV2Service.SCORE_DEFINITIONS.keys()}
+        return {k: {"score": 0.0, "explanation": "insufficient_data", "formula": "", "inputs_used": [], "algorithm_version": DECISION_ENGINE_VERSION} for k in DecisionEngineV2Service.SCORE_DEFINITIONS}
 
     @staticmethod
     def _get_videos_with_analytics(db: Session, channels: list) -> list[dict]:
@@ -528,7 +524,7 @@ class DecisionEngineV2Service:
             if avg_dur < 480: experiment_domains.append("Test longer-form content")
             elif avg_dur > 1200: experiment_domains.append("Test shorter-form content")
         dates = [v["published_at"] for v in videos if v["published_at"]]
-        days_seen = set(d.strftime("%A") for d in dates)
+        days_seen = {d.strftime("%A") for d in dates}
         missing_days = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"} - days_seen
         if missing_days: experiment_domains.append(f"Test upload day: {', '.join(sorted(missing_days)[:2])}")
         score = min(len(experiment_domains) / 5, 1.0)

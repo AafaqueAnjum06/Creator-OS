@@ -1,17 +1,18 @@
-import pytest
 from datetime import datetime
+
+import pytest
 from sqlalchemy.orm import Session
 
-from app.models.user import User
+from app.models.ai_insight import AIInsight
 from app.models.channel import Channel
+from app.models.creator_analysis_run import CreatorAnalysisRun
+from app.models.creator_score import CreatorScore
+from app.models.recommendation import Recommendation
+from app.models.recommendation_feedback import RecommendationFeedback
+from app.models.user import User
 from app.models.video import Video
 from app.models.video_analytics import VideoAnalytics
 from app.models.video_analytics_snapshot import VideoAnalyticsSnapshot
-from app.models.creator_score import CreatorScore
-from app.models.ai_insight import AIInsight
-from app.models.recommendation import Recommendation
-from app.models.recommendation_feedback import RecommendationFeedback
-from app.models.creator_analysis_run import CreatorAnalysisRun
 from app.repositories.channel_repository import ChannelRepository
 from app.repositories.recommendation_repository import RecommendationRepository
 

@@ -1,7 +1,7 @@
+from app.repositories.ai_insight_repository import AIInsightRepository
 from app.repositories.creator_analysis_run_repository import (
     CreatorAnalysisRunRepository,
 )
-from app.repositories.ai_insight_repository import AIInsightRepository
 from app.repositories.recommendation_repository import RecommendationRepository
 
 
@@ -47,14 +47,14 @@ def test_keeps_previous_history(db, sample_user):
 
 
 def test_insights_keep_history(db, sample_user):
-    insight1 = AIInsightRepository.create(
+    AIInsightRepository.create(
         db, user_id=sample_user.id,
         insight_type="performance",
         title="Test 1", description="Desc",
     )
     db.flush()
 
-    insight2 = AIInsightRepository.create(
+    AIInsightRepository.create(
         db, user_id=sample_user.id,
         insight_type="performance",
         title="Test 2", description="Desc",
@@ -66,14 +66,14 @@ def test_insights_keep_history(db, sample_user):
 
 
 def test_recommendations_keep_history(db, sample_user):
-    rec1 = RecommendationRepository.create(
+    RecommendationRepository.create(
         db, user_id=sample_user.id,
         recommendation_type="content",
         content="Test rec 1",
     )
     db.flush()
 
-    rec2 = RecommendationRepository.create(
+    RecommendationRepository.create(
         db, user_id=sample_user.id,
         recommendation_type="upload",
         content="Test rec 2",
@@ -85,7 +85,7 @@ def test_recommendations_keep_history(db, sample_user):
 
 
 def test_user_isolation_analysis_runs(db, sample_user):
-    run = CreatorAnalysisRunRepository.create(
+    CreatorAnalysisRunRepository.create(
         db, user_id=sample_user.id,
         provider="llm", model="test",
     )

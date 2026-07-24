@@ -1,16 +1,15 @@
 import hashlib
-from datetime import datetime, timezone
 
 from sqlalchemy.orm import Session
 
 from app.core.logger import logger
-from app.models.video import Video
 from app.models.channel import Channel
+from app.models.video import Video
 from app.repositories.video_transcript_intelligence_repository import (
     VideoTranscriptIntelligenceRepository,
 )
-from app.services.transcript_provider import TranscriptProvider
 from app.services.ai_engine.llm.llm_utils import call_llm_and_parse
+from app.services.transcript_provider import TranscriptProvider
 
 EXTRACTION_PROMPT_VERSION = "1.0"
 MAX_EXTRACTION_PER_SYNC = 20
@@ -249,7 +248,7 @@ class TranscriptIntelligenceService:
         matching_videos = {v.id: v for v in videos}
 
         results = {"extracted": 0, "skipped": 0, "failed": 0, "errors": []}
-        for vid, h in video_hashes.items():
+        for vid in video_hashes:
             if vid not in needing_set:
                 results["skipped"] += 1
                 continue

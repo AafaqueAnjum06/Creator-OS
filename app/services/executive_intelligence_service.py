@@ -1,17 +1,15 @@
-from collections import defaultdict
 from datetime import datetime, timezone
 from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.core.logger import logger
 from app.repositories.channel_repository import ChannelRepository
-from app.repositories.creator_decision_scores_repository import CreatorDecisionScoresRepository
+from app.repositories.creator_decision_scores_repository import (
+    CreatorDecisionScoresRepository,
+)
+from app.services.decision_engine_service import DecisionEngineService
 from app.services.evidence_engine_service import EvidenceEngineService
 from app.services.prediction_engine_service import PredictionEngineService
-from app.services.decision_engine_service import DecisionEngineService
-from app.services.insight_engine_service import InsightEngineService
-from app.services.intelligence_recommendation_service import IntelligenceRecommendationService
 
 
 class ExecutiveIntelligenceService:
@@ -36,7 +34,7 @@ class ExecutiveIntelligenceService:
         knowledge = EvidenceEngineService.get_knowledge_evidence(db, creator_id, limit=5)
         experiments = EvidenceEngineService.get_experiment_evidence(db, creator_id, limit=5)
         top_videos = EvidenceEngineService.get_top_performers(db, creator_id, limit=5)
-        bottom_videos = EvidenceEngineService.get_bottom_performers(db, creator_id, limit=5)
+        EvidenceEngineService.get_bottom_performers(db, creator_id, limit=5)
 
         prediction_next = PredictionEngineService.predict_next_upload(db, creator_id)
         prediction_month = PredictionEngineService.predict_next_month(db, creator_id)

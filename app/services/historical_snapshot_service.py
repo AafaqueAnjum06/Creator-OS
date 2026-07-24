@@ -1,6 +1,6 @@
 import random
 from collections import defaultdict
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
@@ -8,15 +8,15 @@ from googleapiclient.errors import HttpError
 from sqlalchemy.orm import Session
 
 from app.core.logger import logger
-from app.utils.retry import retry_with_backoff
+from app.models.channel import Channel
 from app.models.video import Video
 from app.models.video_analytics import VideoAnalytics
 from app.models.video_analytics_snapshot import VideoAnalyticsSnapshot
-from app.models.channel import Channel
 from app.repositories.channel_repository import ChannelRepository
 from app.repositories.user_repository import UserRepository
 from app.repositories.video_repository import VideoRepository
 from app.services.google_token_service import GoogleTokenService
+from app.utils.retry import retry_with_backoff
 
 MAX_SNAPSHOTS_PER_VIDEO = 52
 

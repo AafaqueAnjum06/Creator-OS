@@ -1,5 +1,5 @@
-import time
 import threading
+import time
 
 from app.core.config import settings
 

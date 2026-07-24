@@ -1,4 +1,3 @@
-import pytest
 
 from app.services.intelligence_v2.feature_store_service import FeatureStoreService
 

@@ -9,20 +9,17 @@ The stale-intelligence bug had multiple root causes:
 These tests verify the analysis flow is correct and that
 every code path leads to a completed checkpoint.
 """
-import pytest
-from unittest.mock import patch, MagicMock
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
+from unittest.mock import MagicMock, patch
 
+import pytest
 from sqlalchemy import text
 
-from app.tasks.creator_analysis_task import CreatorAnalysisTask, _compute_analysis_hash
-from app.repositories.creator_features_repository import CreatorFeaturesRepository
 from app.models.channel import Channel
 from app.models.video import Video
 from app.models.video_analytics import VideoAnalytics
-from app.models.ai_insight import AIInsight
-from app.models.recommendation import Recommendation
-from app.models.creator_features import CreatorFeatures
+from app.repositories.creator_features_repository import CreatorFeaturesRepository
+from app.tasks.creator_analysis_task import CreatorAnalysisTask, _compute_analysis_hash
 
 
 @pytest.fixture
@@ -143,7 +140,7 @@ class TestAnalysisExecutionRegression:
     def test_analysis_creates_run_record_on_success(self, db, user_with_content):
         """Analysis MUST create a creator_analysis_runs record on success."""
         user_id = user_with_content["user"].id
-        initial_count = db.execute(
+        db.execute(
             text("SELECT COUNT(*) FROM creator_analysis_runs WHERE user_id = :uid"),
             {"uid": user_id}
         ).scalar()

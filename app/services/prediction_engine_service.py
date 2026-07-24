@@ -1,19 +1,17 @@
 import statistics
 from collections import defaultdict
-from datetime import datetime, timezone, timedelta
-from typing import Any
+from datetime import datetime, timezone
 
 from sqlalchemy.orm import Session
 
-from app.core.logger import logger
+from app.models.channel import Channel
 from app.models.video import Video
 from app.models.video_analytics import VideoAnalytics
 from app.models.video_intelligence import VideoIntelligence
-from app.models.channel import Channel
 from app.repositories.channel_repository import ChannelRepository
-from app.repositories.video_repository import VideoRepository
-from app.repositories.analytics_repository import AnalyticsRepository
-from app.repositories.creator_decision_scores_repository import CreatorDecisionScoresRepository
+from app.repositories.creator_decision_scores_repository import (
+    CreatorDecisionScoresRepository,
+)
 from app.services.evidence_engine_service import EvidenceEngineService
 
 
@@ -87,7 +85,7 @@ class PredictionEngineService:
         creator_id: int,
     ) -> dict:
         baseline = EvidenceEngineService.get_baseline_metrics(db, creator_id)
-        trend = EvidenceEngineService.get_recent_performance_trend(db, creator_id)
+        EvidenceEngineService.get_recent_performance_trend(db, creator_id)
         scores_record = CreatorDecisionScoresRepository.get_by_creator_id(db, creator_id)
         scores = scores_record.scores if scores_record else {}
         channels = ChannelRepository.get_all_by_user_id(db, creator_id)
@@ -242,7 +240,7 @@ class PredictionEngineService:
             return {"error": "insufficient_data"}
 
         monthly_views = defaultdict(int)
-        monthly_subs = defaultdict(int)
+        defaultdict(int)
 
         for v in videos:
             if v.published_at:

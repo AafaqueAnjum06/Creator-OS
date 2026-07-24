@@ -1,11 +1,11 @@
-from datetime import datetime, timezone
-from typing import Any
 
 from sqlalchemy.orm import Session
 
 from app.core.logger import logger
+from app.repositories.intelligence_v2.feature_store_repository import (
+    FeatureStoreRepository,
+)
 from app.repositories.intelligence_v2.prediction_repository import PredictionRepository
-from app.repositories.intelligence_v2.feature_store_repository import FeatureStoreRepository
 
 PREDICTION_VALIDATION_VERSION = "2.1"
 

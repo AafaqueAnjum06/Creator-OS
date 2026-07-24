@@ -1,9 +1,8 @@
 from datetime import datetime, timezone
-from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.models.evidence_record import EvidenceRecord, EvidenceCompletenessLog
+from app.models.evidence_record import EvidenceCompletenessLog, EvidenceRecord
 
 
 class EvidenceRepository:

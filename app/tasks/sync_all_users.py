@@ -1,15 +1,9 @@
 import json
-from app.db.session import SessionLocal
-
-from app.repositories.user_repository import (
-    UserRepository
-)
-
-from app.services.full_sync_service import (
-    FullSyncService
-)
 
 from app.core.logger import logger
+from app.db.session import SessionLocal
+from app.repositories.user_repository import UserRepository
+from app.services.full_sync_service import FullSyncService
 
 
 def run_sync_all():

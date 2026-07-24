@@ -1,33 +1,29 @@
 import time
 import uuid
 
-from fastapi import FastAPI, Request, status, Depends
-from fastapi.exceptions import RequestValidationError, HTTPException
-from fastapi.responses import JSONResponse
+from fastapi import Depends, FastAPI, Request, status
+from fastapi.exceptions import HTTPException, RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy import text
+from sqlalchemy.orm import Session
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.middleware.sessions import SessionMiddleware
-from sqlalchemy.orm import Session
-from sqlalchemy import text
 
-from app.core.config import settings
-from app.core.logger import logger
-from app.api.dependencies import get_db, require_admin
-from app.schemas.user import CurrentUser
-
-from app.api.v1.auth import router as auth_router
-from app.api.v1.youtube import router as youtube_router
-from app.api.v1.channels import router as channels_router
-from app.api.v1.jobs import router as jobs_router
-from app.api.v1.dashboard import router as dashboard_router
-from app.api.v1.creator_brain import router as creator_brain_router
-
-from app.api.v1.creator_scores import router as creator_scores_router
-from app.api.v1.recommendation_feedback import router as recommendation_feedback_router
+from app.api.dependencies import get_db
 from app.api.v1.admin import router as admin_router
+from app.api.v1.auth import router as auth_router
+from app.api.v1.channels import router as channels_router
+from app.api.v1.creator_brain import router as creator_brain_router
+from app.api.v1.creator_scores import router as creator_scores_router
+from app.api.v1.dashboard import router as dashboard_router
 from app.api.v1.feedback import router as feedback_router
 from app.api.v1.intelligence_v2.router import router as intelligence_v2_router
-
+from app.api.v1.jobs import router as jobs_router
+from app.api.v1.recommendation_feedback import router as recommendation_feedback_router
+from app.api.v1.youtube import router as youtube_router
+from app.core.config import settings
+from app.core.logger import logger
 from app.services.environment_validation_service import EnvironmentValidationService
 from app.utils.rate_limiter import RateLimiter
 

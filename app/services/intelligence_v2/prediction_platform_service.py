@@ -1,18 +1,22 @@
 import statistics
 from collections import defaultdict
 from datetime import datetime, timezone
-from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.core.logger import logger
 from app.models.video import Video
 from app.models.video_analytics import VideoAnalytics
 from app.models.video_intelligence import VideoIntelligence
 from app.repositories.channel_repository import ChannelRepository
-from app.repositories.creator_decision_scores_repository import CreatorDecisionScoresRepository
-from app.services.intelligence_v2.evidence_engine_v2_service import EvidenceEngineV2Service
-from app.services.intelligence_v2.prediction_validation_service import PredictionValidationService
+from app.repositories.creator_decision_scores_repository import (
+    CreatorDecisionScoresRepository,
+)
+from app.services.intelligence_v2.evidence_engine_v2_service import (
+    EvidenceEngineV2Service,
+)
+from app.services.intelligence_v2.prediction_validation_service import (
+    PredictionValidationService,
+)
 
 PREDICTION_PLATFORM_VERSION = "2.1"
 
@@ -87,7 +91,7 @@ class PredictionPlatformService:
     @staticmethod
     def predict_next_month(db: Session, creator_id: int) -> dict:
         baseline = EvidenceEngineV2Service.get_baseline_metrics(db, creator_id)
-        trend = EvidenceEngineV2Service.get_recent_performance_trend(db, creator_id)
+        EvidenceEngineV2Service.get_recent_performance_trend(db, creator_id)
         scores_record = CreatorDecisionScoresRepository.get_by_creator_id(db, creator_id)
         scores = scores_record.scores if scores_record else {}
         channels = ChannelRepository.get_all_by_user_id(db, creator_id)

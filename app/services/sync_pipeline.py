@@ -2,7 +2,6 @@ from datetime import datetime, timezone
 
 from sqlalchemy.orm import Session
 
-from app.core.logger import logger
 from app.services.channel_service import ChannelService
 from app.services.consistency_service import ConsistencyService
 from app.services.historical_snapshot_service import HistoricalSnapshotService

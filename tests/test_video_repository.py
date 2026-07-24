@@ -1,9 +1,8 @@
-import pytest
-from app.repositories.channel_repository import ChannelRepository
-from app.repositories.video_repository import VideoRepository
+from datetime import datetime, timezone
+
 from app.models.channel import Channel
 from app.models.video import Video
-from datetime import datetime, timezone
+from app.repositories.video_repository import VideoRepository
 
 
 def test_create_video(db, sample_user):
@@ -22,7 +21,7 @@ def test_create_video(db, sample_user):
     db.flush()
     db.refresh(channel)
 
-    video = VideoRepository.create(
+    VideoRepository.create(
         db=db,
         youtube_video_id="vid_repo_test_001",
         title="Repository Video Test",
@@ -288,8 +287,9 @@ def test_sync_videos_existing_video_triggers_integrity_error_safely(db, sample_u
 
     Pre-inserts a video, then makes the pre-check blind to it so the create path
     hits IntegrityError. The savepoint isolates the failure from prior successes."""
-    from app.services.video_sync_service import VideoSyncService
     from unittest.mock import patch
+
+    from app.services.video_sync_service import VideoSyncService
 
     channel = Channel(
         youtube_channel_id="race_ch",
@@ -304,7 +304,7 @@ def test_sync_videos_existing_video_triggers_integrity_error_safely(db, sample_u
     db.add(channel)
     db.flush()
 
-    pre_inserted = VideoRepository.create(
+    VideoRepository.create(
         db=db,
         youtube_video_id="race_condition_vid",
         title="Concurrent Creator",

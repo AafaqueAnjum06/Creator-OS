@@ -1,19 +1,18 @@
 import statistics
 from collections import defaultdict
-from datetime import datetime, timezone, timedelta
-from typing import Any
+from datetime import datetime, timezone
 
 from sqlalchemy.orm import Session
 
 from app.core.logger import logger
-from app.models.video_intelligence import VideoIntelligence
 from app.models.video import Video
 from app.models.video_analytics import VideoAnalytics
-from app.repositories.creator_knowledge_repository import CreatorKnowledgeRepository
-from app.repositories.video_intelligence_repository import VideoIntelligenceRepository
+from app.models.video_intelligence import VideoIntelligence
 from app.models.video_transcript_intelligence import VideoTranscriptIntelligence
-from app.repositories.video_transcript_intelligence_repository import VideoTranscriptIntelligenceRepository
-
+from app.repositories.video_intelligence_repository import VideoIntelligenceRepository
+from app.repositories.video_transcript_intelligence_repository import (
+    VideoTranscriptIntelligenceRepository,
+)
 
 MIN_SAMPLE_SIZE = 3
 BASE_CONFIDENCE = 0.5
@@ -120,7 +119,7 @@ def _compute_actual_performance_score(
 
 
 def _get_channel_avg_views(db: Session, intelligence_records: list) -> float:
-    channel_ids = set(r.channel_id for r in intelligence_records)
+    channel_ids = {r.channel_id for r in intelligence_records}
     if not channel_ids:
         return 0.0
     views_list = []
@@ -749,7 +748,7 @@ class PatternDetectionService:
             if timing:
                 timing_groups[timing].append(r)
 
-        present_true = [r for r in transcript_records if (r.cta_analysis or {}).get("present") is True]
+        [r for r in transcript_records if (r.cta_analysis or {}).get("present") is True]
         present_false = [r for r in transcript_records if (r.cta_analysis or {}).get("present") is False]
         if present_false:
             timing_groups["no_cta"] = present_false

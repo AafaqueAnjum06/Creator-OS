@@ -4,6 +4,7 @@ import {
   Loader2, TrendingUp, AlertCircle, ArrowUp, ArrowDown, RefreshCw,
   Activity, Target, BrainCircuit,
 } from 'lucide-react';
+
 import DecisionScoreChart from '@/components/charts/DecisionScoreChart';
 import ForecastChart from '@/components/charts/ForecastChart';
 import ScenarioSimulator from '@/components/charts/ScenarioSimulator';

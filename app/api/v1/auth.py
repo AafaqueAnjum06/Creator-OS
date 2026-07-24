@@ -1,38 +1,24 @@
-import secrets
 import asyncio
+import secrets
+from datetime import datetime, timezone
 
-from fastapi import APIRouter
-from fastapi import Request
-from fastapi import Depends
+from fastapi import APIRouter, Depends, Request
+from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 
-from app.core.oauth import oauth
+from app.api.dependencies import get_current_user, get_db
 from app.core.config import settings
-from app.api.dependencies import get_db
-from app.api.dependencies import get_current_user
-
+from app.core.logger import logger
+from app.core.oauth import oauth
+from app.core.security import create_access_token, verify_token
+from app.repositories.token_blacklist_repository import TokenBlacklistRepository
+from app.schemas.auth import UserData
+from app.schemas.common import SuccessResponse
+from app.schemas.user import CurrentUser
 from app.services.auth_service import AuthService
-
 from app.services.data_initialization_service import (
     DataInitializationService,
 )
-
-from app.core.security import create_access_token, verify_token
-
-from app.schemas.user import CurrentUser
-
-from app.repositories.token_blacklist_repository import (
-    TokenBlacklistRepository
-)
-
-from app.schemas.common import SuccessResponse
-from app.schemas.auth import UserData
-
-from fastapi.responses import RedirectResponse, Response
-
-from app.core.logger import logger
-
-from datetime import datetime, timezone
 
 router = APIRouter(
     prefix="/auth",
@@ -163,13 +149,12 @@ async def logout(
 ):
     access_token = request.cookies.get("access_token")
 
-    user_id = None
     if access_token:
         try:
             payload = await asyncio.to_thread(verify_token, access_token)
             jti = payload.get("jti")
             exp = payload.get("exp")
-            user_id = payload.get("sub")
+            payload.get("sub")
             if jti and exp:
                 expires_at = datetime.fromtimestamp(exp, tz=timezone.utc)
                 await asyncio.to_thread(

@@ -1,22 +1,19 @@
 from datetime import datetime, timezone
-from typing import Any
 
 from sqlalchemy.orm import Session
 
 from app.core.logger import logger
 from app.models.creator_knowledge_node import CreatorKnowledgeNode
-from app.models.creator_profile_intelligence import CreatorProfileIntelligence
+from app.repositories.creator_knowledge_repository import CreatorKnowledgeRepository
+from app.repositories.creator_memory_repository import CreatorMemoryRepository
 from app.repositories.creator_profile_intelligence_repository import (
     CreatorProfileIntelligenceRepository,
 )
-from app.repositories.creator_knowledge_repository import CreatorKnowledgeRepository
-from app.repositories.video_intelligence_repository import VideoIntelligenceRepository
 from app.services.creator_memory_service import (
+    PROFILE_SOURCE_FACTOR,
     CreatorMemoryService,
     calculate_downstream_confidence,
-    PROFILE_SOURCE_FACTOR,
 )
-from app.repositories.creator_memory_repository import CreatorMemoryRepository
 
 MIN_EVIDENCE = 5
 TOP_PATTERNS_COUNT = 5

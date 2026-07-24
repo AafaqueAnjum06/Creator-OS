@@ -1,45 +1,26 @@
 from datetime import datetime, timezone
 
-from fastapi import APIRouter
-from fastapi import Depends
-from fastapi import HTTPException
-from fastapi import status
-
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.api.dependencies import get_db
-from app.api.dependencies import get_current_user
-from app.schemas.user import CurrentUser
-
-from app.repositories.user_repository import UserRepository
+from app.api.dependencies import get_current_user, get_db
+from app.core.logger import logger
 from app.repositories.channel_repository import ChannelRepository
-
-from app.services.google_token_service import GoogleTokenService
-from app.services.youtube_service import YouTubeService
-
+from app.repositories.user_repository import UserRepository
+from app.schemas.common import SuccessResponse
+from app.schemas.user import CurrentUser
+from app.schemas.youtube import ConnectChannelData, SyncAnalyticsData, SyncVideosData
 from app.services.channel_service import ChannelService
-
-from app.services.video_sync_service import (
-    VideoSyncService
-)
-
-from app.services.sync_service import (
-    SyncService
-)
-
-from app.services.consistency_service import (
-    ConsistencyService
-)
-
+from app.services.consistency_service import ConsistencyService
+from app.services.full_sync_service import FullSyncService
+from app.services.google_token_service import GoogleTokenService
 from app.services.historical_snapshot_service import (
     HistoricalSnapshotService,
 )
+from app.services.sync_service import SyncService
+from app.services.video_sync_service import VideoSyncService
+from app.services.youtube_service import YouTubeService
 
-from app.schemas.common import SuccessResponse
-from app.schemas.youtube import ConnectChannelData, SyncVideosData, SyncAnalyticsData
-
-from app.core.logger import logger
-from app.services.full_sync_service import FullSyncService
 router = APIRouter(
     prefix="/youtube",
     tags=["YouTube"]

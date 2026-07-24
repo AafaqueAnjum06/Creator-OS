@@ -1,9 +1,10 @@
+from datetime import datetime, timezone
+
 import pytest
+
 from app.models.channel import Channel
 from app.models.video import Video
 from app.models.video_analytics import VideoAnalytics
-from app.models.video_analytics_snapshot import VideoAnalyticsSnapshot
-from datetime import datetime, timezone
 
 
 @pytest.fixture
@@ -138,7 +139,7 @@ def test_dashboard_channel_video_count_uses_db_not_stale_cache(
     client, sample_user, db, channel_with_data,
 ):
     """video_count should reflect actual DB count, not stale Channel.video_count."""
-    channel, videos = channel_with_data
+    channel, _videos = channel_with_data
 
     channel.video_count = 999
 
@@ -154,7 +155,7 @@ def test_dashboard_multi_channel_aggregates_video_counts(
     client, sample_user, db, channel_with_data,
 ):
     """Multi-channel dashboard should count videos correctly per channel."""
-    channel, existing_videos = channel_with_data
+    _channel, _existing_videos = channel_with_data
 
     channel2 = Channel(
         youtube_channel_id="test_ch_002",

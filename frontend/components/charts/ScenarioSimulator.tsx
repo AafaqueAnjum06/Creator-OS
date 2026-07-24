@@ -3,6 +3,7 @@
 import { Lightbulb, AlertTriangle, TrendingUp, ArrowRight, BarChart3 } from 'lucide-react';
 import { useState, useMemo } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+
 import { API_BASE_URL } from '@/lib/api/config';
 
 interface ScenarioImpacts {

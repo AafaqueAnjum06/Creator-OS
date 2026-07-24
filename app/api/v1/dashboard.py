@@ -1,39 +1,25 @@
-from typing import Optional
 
-from fastapi import APIRouter
-from fastapi import Depends
-
+from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
-from app.api.dependencies import (
-    get_db,
-    get_current_user
-)
-
-from app.schemas.user import CurrentUser
-
-from app.schemas.common import SuccessResponse, PaginatedData
-from app.schemas.dashboard import VideoItem, GrowthItem, GrowthAnalyticsData, TopVideoItem
+from app.api.dependencies import get_current_user, get_db
 from app.schemas.analytics import AnalyticsTimeSeriesData
-
-from app.services.dashboard_service import (
-    DashboardService
+from app.schemas.common import PaginatedData, SuccessResponse
+from app.schemas.dashboard import (
+    GrowthAnalyticsData,
+    GrowthItem,
+    TopVideoItem,
+    VideoItem,
 )
-from app.services.growth_service import (
-    GrowthService
-)
+from app.schemas.user import CurrentUser
+from app.services.analytics_time_service import AnalyticsTimeService
+from app.services.dashboard_service import DashboardService
+from app.services.executive_intelligence_service import ExecutiveIntelligenceService
 from app.services.growth_intelligence_service import (
     GrowthIntelligenceService,
 )
-from app.services.analytics_time_service import (
-    AnalyticsTimeService
-)
-from app.services.executive_intelligence_service import (
-    ExecutiveIntelligenceService
-)
-from app.services.prediction_visualization_service import (
-    PredictionVisualizationService
-)
+from app.services.prediction_visualization_service import PredictionVisualizationService
+
 router = APIRouter(
     prefix="/dashboard",
     tags=["Dashboard"]
@@ -42,7 +28,7 @@ router = APIRouter(
 
 @router.get("/overview")
 def get_overview(
-    channel_id: Optional[int] = None,
+    channel_id: int | None = None,
     current_user: CurrentUser = Depends(
         get_current_user
     ),
@@ -62,7 +48,7 @@ def get_overview(
 
 @router.get("/executive-overview")
 def get_executive_overview(
-    channel_id: Optional[int] = None,
+    channel_id: int | None = None,
     current_user: CurrentUser = Depends(
         get_current_user
     ),
@@ -84,7 +70,7 @@ def get_videos(
     page: int = 1,
     page_size: int = 20,
     search: str | None = None,
-    channel_id: Optional[int] = None,
+    channel_id: int | None = None,
     current_user: CurrentUser = Depends(
         get_current_user
     ),
@@ -109,7 +95,7 @@ def get_videos(
 def get_growth(
     page: int = 1,
     page_size: int = 20,
-    channel_id: Optional[int] = None,
+    channel_id: int | None = None,
     current_user: CurrentUser = Depends(
         get_current_user
     ),
@@ -135,7 +121,7 @@ def get_growth(
 )
 def get_growth_analytics(
     days: int = 30,
-    channel_id: Optional[int] = None,
+    channel_id: int | None = None,
     current_user: CurrentUser = Depends(
         get_current_user
     ),
@@ -157,7 +143,7 @@ def get_growth_analytics(
 
 @router.get("/top-videos", response_model=SuccessResponse[list[TopVideoItem]])
 def get_top_videos(
-    channel_id: Optional[int] = None,
+    channel_id: int | None = None,
     current_user: CurrentUser = Depends(
         get_current_user
     ),
@@ -179,7 +165,7 @@ def get_top_videos(
 @router.get("/forecast")
 def get_forecast(
     days: int = 90,
-    channel_id: Optional[int] = None,
+    channel_id: int | None = None,
     current_user: CurrentUser = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -194,7 +180,7 @@ def get_forecast(
 @router.get("/forecast/velocity")
 def get_forecast_velocity(
     days: int = 30,
-    channel_id: Optional[int] = None,
+    channel_id: int | None = None,
     current_user: CurrentUser = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -247,7 +233,7 @@ def get_scenarios(
 @router.get("/forecast/timeline")
 def get_intelligence_timeline(
     days: int = 90,
-    channel_id: Optional[int] = None,
+    channel_id: int | None = None,
     current_user: CurrentUser = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -261,7 +247,7 @@ def get_intelligence_timeline(
 
 @router.get("/forecast/decision-scores")
 def get_decision_score_history(
-    channel_id: Optional[int] = None,
+    channel_id: int | None = None,
     current_user: CurrentUser = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -274,7 +260,7 @@ def get_decision_score_history(
 
 @router.get("/forecast/topic-trends")
 def get_topic_performance_trends(
-    channel_id: Optional[int] = None,
+    channel_id: int | None = None,
     current_user: CurrentUser = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -291,7 +277,7 @@ def get_topic_performance_trends(
 )
 def get_daily_analytics(
     days: int = 30,
-    channel_id: Optional[int] = None,
+    channel_id: int | None = None,
     current_user: CurrentUser = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -317,7 +303,7 @@ def get_daily_analytics(
 )
 def get_weekly_analytics(
     weeks: int = 12,
-    channel_id: Optional[int] = None,
+    channel_id: int | None = None,
     current_user: CurrentUser = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):

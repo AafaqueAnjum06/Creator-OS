@@ -5,12 +5,12 @@ export function useFocusTrap(active: boolean) {
   const previousFocus = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    if (!active) return;
+    if (!active) {return;}
 
     previousFocus.current = document.activeElement as HTMLElement;
 
     const el = ref.current;
-    if (!el) return;
+    if (!el) {return;}
 
     const focusable = el.querySelectorAll<HTMLElement>(
       'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'

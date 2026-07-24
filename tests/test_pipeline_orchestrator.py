@@ -1,11 +1,9 @@
 """Tests for the new event-driven pipeline orchestrator and priority service."""
-import pytest
-from unittest.mock import patch, MagicMock
 from datetime import datetime, timedelta, timezone
 
+from app.models.channel import Channel
 from app.models.video import Video
 from app.models.video_analytics import VideoAnalytics
-from app.models.channel import Channel
 from app.services.priority_service import (
     compute_importance_score,
     rank_videos_by_sql,

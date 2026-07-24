@@ -1,14 +1,14 @@
-from datetime import datetime, timezone, timedelta
-from sqlalchemy import func
+from datetime import datetime, timezone
+
 from sqlalchemy.orm import Session
 
+from app.core.logger import logger
+from app.repositories.analytics_repository import AnalyticsRepository
+from app.repositories.channel_repository import ChannelRepository
+from app.repositories.creator_features_repository import CreatorFeaturesRepository
 from app.repositories.creator_score_repository import CreatorScoreRepository
 from app.repositories.video_repository import VideoRepository
-from app.repositories.analytics_repository import AnalyticsRepository
-from app.repositories.creator_features_repository import CreatorFeaturesRepository
-from app.repositories.channel_repository import ChannelRepository
 from app.services.growth_service import GrowthService
-from app.core.logger import logger
 
 
 def _calculate_performance(db: Session, user_id: int) -> float:

@@ -1,11 +1,9 @@
 import hashlib
 import json
-from datetime import datetime, timezone, timedelta
-from typing import Any
+from datetime import datetime, timedelta, timezone
 
 from sqlalchemy.orm import Session
 
-from app.core.logger import logger
 from app.repositories.intelligence_v2.evidence_repository import EvidenceRepository
 
 EVIDENCE_DATABASE_VERSION = "2.1"

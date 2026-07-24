@@ -1,14 +1,11 @@
 from datetime import datetime
 
-from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
-
-from app.repositories.video_repository import (
-    VideoRepository
-)
-from app.models.video import Video
+from sqlalchemy.orm import Session
 
 from app.core.logger import logger
+from app.models.video import Video
+from app.repositories.video_repository import VideoRepository
 
 
 def _parse_video_item(item: dict) -> dict:

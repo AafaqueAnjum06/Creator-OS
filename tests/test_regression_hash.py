@@ -14,15 +14,14 @@ If a future refactor reverts to the old algorithm,
 these tests MUST fail.
 """
 import hashlib
+from datetime import datetime, timezone
 
 import pytest
-from datetime import datetime, timezone
-from sqlalchemy import func
 
-from app.tasks.creator_analysis_task import _compute_analysis_hash
 from app.models.channel import Channel
 from app.models.video import Video
 from app.models.video_analytics import VideoAnalytics
+from app.tasks.creator_analysis_task import _compute_analysis_hash
 
 
 def _old_hash_algorithm(db, user_id):
@@ -256,8 +255,11 @@ class TestAnalysisHashRegression:
 
     def test_features_stage_skipped_when_hash_matches(self, db, sample_user):
         """Integration test: features stage skips when analysis hash matches."""
-        from unittest.mock import patch, MagicMock
-        from app.repositories.creator_features_repository import CreatorFeaturesRepository
+        from unittest.mock import MagicMock, patch
+
+        from app.repositories.creator_features_repository import (
+            CreatorFeaturesRepository,
+        )
         from app.tasks.creator_analysis_task import CreatorAnalysisTask
 
         channel = Channel(

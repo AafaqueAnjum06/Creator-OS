@@ -6,7 +6,6 @@ from app.repositories.recommendation_feedback_repository import (
 from app.repositories.recommendation_repository import RecommendationRepository
 from app.services.creator_memory_service import CreatorMemoryService
 
-
 FEEDBACK_TYPES = frozenset({"applied", "not_useful", "remind_later"})
 
 

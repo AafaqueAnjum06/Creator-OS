@@ -1,8 +1,6 @@
 from sqlalchemy.orm import Session
 
-from app.repositories.analytics_repository import (
-    AnalyticsRepository
-)
+from app.repositories.analytics_repository import AnalyticsRepository
 
 
 class AnalyticsService:

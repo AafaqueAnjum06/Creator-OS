@@ -8,8 +8,8 @@ import {
 } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 
-import { useAppStore } from '@/lib/store/useAppStore';
 import { useMyChannels } from '@/lib/hooks/useCreatorData';
+import { useAppStore } from '@/lib/store/useAppStore';
 
 interface Message {
   id: string;

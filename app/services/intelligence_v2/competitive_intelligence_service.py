@@ -1,12 +1,11 @@
 import statistics
-from collections import defaultdict
-from datetime import datetime, timezone
-from typing import Any
 
 from sqlalchemy.orm import Session
 
 from app.core.logger import logger
-from app.repositories.intelligence_v2.competitive_repository import CompetitiveRepository
+from app.repositories.intelligence_v2.competitive_repository import (
+    CompetitiveRepository,
+)
 
 COMPETITIVE_VERSION = "2.1"
 

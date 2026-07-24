@@ -1,6 +1,5 @@
-import pytest
 from datetime import datetime, timezone
-from unittest.mock import Mock, patch
+from unittest.mock import Mock
 
 from app.services.intelligence_v2.creator_dna_v2_service import CreatorDNAV2Service
 
@@ -104,7 +103,9 @@ class TestCreatorDNAV2Service:
             pipeline_execution_id=None,
         )
 
-        from app.services.intelligence_v2.feature_store_service import FeatureStoreService
+        from app.services.intelligence_v2.feature_store_service import (
+            FeatureStoreService,
+        )
         comm = FeatureStoreService.get_latest(
             db, sample_user.id, "dna_module_communication",
         )

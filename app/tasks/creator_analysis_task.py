@@ -1,34 +1,32 @@
 import hashlib
-import json
 import threading
 
-from datetime import datetime, timezone
 from sqlalchemy import func, text
 from sqlalchemy.orm import Session
 
 from app.core.logger import logger
-from app.repositories.user_repository import UserRepository
-from app.repositories.creator_features_repository import (
-    CreatorFeaturesRepository,
-)
 from app.repositories.creator_analysis_run_repository import (
     CreatorAnalysisRunRepository,
 )
+from app.repositories.creator_features_repository import (
+    CreatorFeaturesRepository,
+)
 from app.repositories.llm_usage_log_repository import LLMUsageLogRepository
+from app.repositories.user_repository import UserRepository
+from app.services.ai_engine.recommendation_service import (
+    RecommendationService,
+)
 from app.services.analytics_engine.creator_profile_service import (
     CreatorProfileService,
 )
 from app.services.analytics_engine.insight_service import InsightService
-from app.services.ai_engine.recommendation_service import (
-    RecommendationService,
-)
 from app.services.creator_memory_service import CreatorMemoryService
 from app.services.decision_engine_service import DecisionEngineService
-from app.services.insight_engine_service import InsightEngineService
-from app.services.intelligence_recommendation_service import IntelligenceRecommendationService
-from app.services.prediction_engine_service import PredictionEngineService
 from app.services.ideas_engine_service import IdeasEngineService
-from app.services.creator_dna_engine_service import CreatorDNAEngineService
+from app.services.intelligence_recommendation_service import (
+    IntelligenceRecommendationService,
+)
+from app.services.prediction_engine_service import PredictionEngineService
 
 _analysis_locks: dict[int, threading.Lock] = {}
 _analysis_locks_lock = threading.Lock()
@@ -42,9 +40,9 @@ def _get_analysis_lock(user_id: int) -> threading.Lock:
 
 
 def _compute_analysis_hash(db: Session, user_id: int) -> str:
+    from app.models.channel import Channel
     from app.models.video import Video
     from app.models.video_analytics import VideoAnalytics
-    from app.models.channel import Channel
 
     channel_ids = [
         r[0]
@@ -173,7 +171,7 @@ class CreatorAnalysisTask:
                 db, user_id, profile, insights,
             )
 
-            structured_recs = IntelligenceRecommendationService.generate_structured_recommendations(
+            IntelligenceRecommendationService.generate_structured_recommendations(
                 db, user_id,
             )
 

@@ -3,8 +3,8 @@ import json
 from app.core.logger import logger
 from app.schemas.llm import LLMResult
 from app.utils.test_mode import get_deterministic_response
-from .base import LLMProvider
 
+from .base import LLMProvider
 
 PROMPT_TYPE_MAP: dict[str, str] = {
     "insight": "insights",

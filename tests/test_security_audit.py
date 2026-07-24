@@ -11,22 +11,16 @@ Verifies:
 - Rate limiting
 """
 
-import time
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 
-import jwt
-import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session
 
-from app.main import app
+from app.api.dependencies import get_current_user
 from app.core.config import settings
 from app.core.security import create_access_token, verify_token
-from app.api.dependencies import get_db, get_current_user
-from app.models.base import Base
+from app.main import app
 from app.models.user import User
 from app.repositories.token_blacklist_repository import TokenBlacklistRepository
-from app.repositories.user_repository import UserRepository
 
 
 class TestSecurityAudit:
@@ -76,7 +70,7 @@ class TestSecurityAudit:
         db.add_all([user_a, user_b])
         db.flush()
 
-        token_a = create_access_token({"sub": str(user_a.id)})
+        create_access_token({"sub": str(user_a.id)})
         token_b = create_access_token({"sub": str(user_b.id)})
 
         # User B's token should not access User A's data
@@ -121,7 +115,6 @@ class TestSecurityAudit:
     def test_rate_limiting_active(self, client_no_auth):
         """Rate limiter should be active on API endpoints."""
         from app.main import rate_limiter
-        from app.core.config import settings
         assert rate_limiter is not None
         assert settings.RATE_LIMIT_REQUESTS == 100
 

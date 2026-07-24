@@ -2,10 +2,10 @@ from sqlalchemy.orm import Session
 
 from app.core.logger import logger
 from app.repositories.ai_insight_repository import AIInsightRepository
+from app.services.ai_engine.insight_generator import InsightGenerator
 from app.services.analytics_engine.feature_extraction import (
     FeatureExtractionService,
 )
-from app.services.ai_engine.insight_generator import InsightGenerator
 
 
 class InsightService:

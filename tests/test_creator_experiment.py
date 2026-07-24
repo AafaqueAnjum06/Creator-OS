@@ -1,16 +1,14 @@
-import pytest
 from datetime import datetime, timezone
-from unittest.mock import patch
 
+import pytest
+
+from app.models.channel import Channel
 from app.models.creator_experiment import CreatorExperiment
 from app.models.video import Video
 from app.models.video_analytics import VideoAnalytics
-from app.models.channel import Channel
-from app.models.creator_knowledge_node import CreatorKnowledgeNode
 from app.repositories.creator_experiment_repository import CreatorExperimentRepository
 from app.repositories.creator_knowledge_repository import CreatorKnowledgeRepository
 from app.services.creator_experiment_service import CreatorExperimentService
-
 
 # ============================================================
 # Fixtures
@@ -101,7 +99,7 @@ class TestCreatorExperimentModel:
         assert "failed" in CreatorExperiment.VALIDATIONS
 
     def test_experiment_with_video(self, db, sample_user, sample_channel):
-        v, a = _create_video_with_analytics(
+        v, _a = _create_video_with_analytics(
             db, sample_channel, "vid_exp_1", "Test Video", views=5000,
         )
         exp = CreatorExperimentRepository.create(
@@ -178,7 +176,7 @@ class TestCreatorExperimentModel:
         assert len(planned) == 0
 
     def test_get_pending_evaluation(self, db, sample_user, sample_channel):
-        v, a = _create_video_with_analytics(
+        v, _a = _create_video_with_analytics(
             db, sample_channel, "vid_pending", "Test", views=5000,
         )
         CreatorExperimentRepository.create(
@@ -301,7 +299,7 @@ class TestCreatorExperimentCreation:
         assert exp.expected_outcome == {"views_comparison": "higher"}
 
     def test_duplicate_prevention(self, db, sample_user, sample_channel):
-        v, a = _create_video_with_analytics(
+        v, _a = _create_video_with_analytics(
             db, sample_channel, "vid_dup", "Test", views=5000,
         )
         hypothesis = "Storytelling hooks improve retention"
@@ -345,7 +343,7 @@ class TestCreatorExperimentCreation:
             )
 
     def test_create_experiment_with_video(self, db, sample_user, sample_channel):
-        v, a = _create_video_with_analytics(
+        v, _a = _create_video_with_analytics(
             db, sample_channel, "vid_create", "Video", views=5000,
         )
         exp = CreatorExperimentService.create_experiment(
@@ -385,7 +383,7 @@ class TestOutcomeEvaluation:
     def test_evaluate_validated_experiment(self, db, sample_channel, sample_user):
         self._setup_baseline(db, sample_channel, sample_user)
 
-        v, a = _create_video_with_analytics(
+        v, _a = _create_video_with_analytics(
             db, sample_channel, "vid_test_good", "Test Video",
             views=10000, likes=400, comments=60,
         )
@@ -407,7 +405,7 @@ class TestOutcomeEvaluation:
     def test_evaluate_failed_experiment(self, db, sample_channel, sample_user):
         self._setup_baseline(db, sample_channel, sample_user)
 
-        v, a = _create_video_with_analytics(
+        v, _a = _create_video_with_analytics(
             db, sample_channel, "vid_test_bad", "Test Video",
             views=500, likes=10, comments=1,
         )
@@ -428,7 +426,7 @@ class TestOutcomeEvaluation:
     def test_evaluate_neutral_result(self, db, sample_channel, sample_user):
         self._setup_baseline(db, sample_channel, sample_user)
 
-        v, a = _create_video_with_analytics(
+        v, _a = _create_video_with_analytics(
             db, sample_channel, "vid_test_neutral", "Test Video",
             views=5200, likes=210, comments=32,
         )
@@ -474,7 +472,7 @@ class TestOutcomeEvaluation:
             CreatorExperimentService.evaluate_experiment(db, exp.id)
 
     def test_evaluate_insufficient_baseline(self, db, sample_user, sample_channel):
-        v, a = _create_video_with_analytics(
+        v, _a = _create_video_with_analytics(
             db, sample_channel, "vid_insufficient", "Test",
             views=10000,
         )
@@ -496,7 +494,7 @@ class TestOutcomeEvaluation:
     def test_evaluate_lower_expectation(self, db, sample_channel, sample_user):
         self._setup_baseline(db, sample_channel, sample_user)
 
-        v, a = _create_video_with_analytics(
+        v, _a = _create_video_with_analytics(
             db, sample_channel, "vid_lower", "Test",
             views=1000, likes=40, comments=5,
         )
@@ -529,7 +527,7 @@ class TestLearningGeneration:
 
     def _create_evaluated_experiment(self, db, sample_channel, sample_user, validation="validated"):
         self._setup_baseline(db, sample_channel, sample_user)
-        v, a = _create_video_with_analytics(
+        v, _a = _create_video_with_analytics(
             db, sample_channel, "vid_learn", "Test",
             views=10000, likes=400, comments=60,
         )
@@ -639,7 +637,7 @@ class TestEvaluateAndLearn:
 
     def test_full_pipeline_validated(self, db, sample_channel, sample_user):
         self._setup_baseline(db, sample_channel, sample_user)
-        v, a = _create_video_with_analytics(
+        v, _a = _create_video_with_analytics(
             db, sample_channel, "vid_eal_good", "Test",
             views=12000, likes=500, comments=70,
         )
@@ -659,7 +657,7 @@ class TestEvaluateAndLearn:
         assert result.get("knowledge_id") is not None
 
     def test_full_pipeline_insufficient_data(self, db, sample_user, sample_channel):
-        v, a = _create_video_with_analytics(
+        v, _a = _create_video_with_analytics(
             db, sample_channel, "vid_eal_insuf", "Test", views=5000,
         )
         exp = CreatorExperimentService.create_experiment(
@@ -675,11 +673,11 @@ class TestEvaluateAndLearn:
 
     def test_evaluate_pending_experiments(self, db, sample_channel, sample_user):
         self._setup_baseline(db, sample_channel, sample_user)
-        v1, a1 = _create_video_with_analytics(
+        v1, _a1 = _create_video_with_analytics(
             db, sample_channel, "vid_pend_1", "Test 1",
             views=10000, likes=400, comments=60,
         )
-        v2, a2 = _create_video_with_analytics(
+        v2, _a2 = _create_video_with_analytics(
             db, sample_channel, "vid_pend_2", "Test 2",
             views=15000, likes=600, comments=90,
         )
@@ -714,7 +712,6 @@ class TestEvaluateAndLearn:
 class TestExperimentMemoryIntegration:
 
     def test_validated_experiment_creates_memory(self, db, sample_channel, sample_user):
-        from app.models.creator_memory import CreatorMemory
         from app.repositories.creator_memory_repository import CreatorMemoryRepository
 
         for i in range(5):
@@ -722,7 +719,7 @@ class TestExperimentMemoryIntegration:
                 db, sample_channel, f"vid_mem_base_{i}", f"Baseline {i}",
                 views=5000, likes=200, comments=30,
             )
-        v, a = _create_video_with_analytics(
+        v, _a = _create_video_with_analytics(
             db, sample_channel, "vid_mem_test", "Test",
             views=10000, likes=400, comments=60,
         )
@@ -782,7 +779,7 @@ class TestExperimentIsolation:
         assert a_exps[0].creator_id != b_exps[0].creator_id
 
     def test_video_cascade_set_null(self, db, sample_user, sample_channel):
-        v, a = _create_video_with_analytics(
+        v, _a = _create_video_with_analytics(
             db, sample_channel, "vid_cascade", "Test", views=5000,
         )
         exp = CreatorExperimentRepository.create(
@@ -826,7 +823,7 @@ class TestExperimentIsolation:
 class TestExperimentEdgeCases:
 
     def test_get_by_video_id(self, db, sample_user, sample_channel):
-        v, a = _create_video_with_analytics(
+        v, _a = _create_video_with_analytics(
             db, sample_channel, "vid_edge", "Test", views=5000,
         )
         CreatorExperimentRepository.create(
@@ -865,7 +862,7 @@ class TestExperimentEdgeCases:
             assert e.status == "evaluated"
 
     def test_create_with_full_expected_outcome(self, db, sample_user, sample_channel):
-        v, a = _create_video_with_analytics(
+        v, _a = _create_video_with_analytics(
             db, sample_channel, "vid_full", "Full", views=5000,
         )
         exp = CreatorExperimentService.create_experiment(
@@ -899,7 +896,7 @@ class TestExperimentEdgeCases:
                 db, sample_channel, f"vid_empty_base_{i}", f"Base {i}",
                 views=5000, likes=200, comments=30,
             )
-        v, a = _create_video_with_analytics(
+        v, _a = _create_video_with_analytics(
             db, sample_channel, "vid_empty_outcome", "Test", views=5000,
         )
         exp = CreatorExperimentService.create_experiment(

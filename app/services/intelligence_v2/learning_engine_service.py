@@ -1,12 +1,12 @@
 from datetime import datetime, timezone
-from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.core.logger import logger
 from app.models.creator_experiment import CreatorExperiment
 from app.models.creator_recommendation import CreatorRecommendation
-from app.repositories.intelligence_v2.feature_store_repository import FeatureStoreRepository
+from app.repositories.intelligence_v2.feature_store_repository import (
+    FeatureStoreRepository,
+)
 
 LEARNING_ENGINE_VERSION = "2.1"
 

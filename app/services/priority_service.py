@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+
 from sqlalchemy import case, desc, func
 from sqlalchemy.orm import Session
 
@@ -45,7 +46,7 @@ def rank_videos_for_processing(
     channel_id: int,
     limit: int = 20,
 ) -> list[tuple[int, float]]:
-    thirty_days_ago = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=30)
+    datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=30)
     seven_days_ago = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=7)
 
     videos = (

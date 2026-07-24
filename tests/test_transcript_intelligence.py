@@ -1,25 +1,24 @@
 import json
-import pytest
 from datetime import datetime, timezone
-from unittest.mock import patch, MagicMock, AsyncMock
+from unittest.mock import patch
 
+import pytest
+
+from app.models.channel import Channel
 from app.models.video import Video
 from app.models.video_analytics import VideoAnalytics
-from app.models.channel import Channel
 from app.models.video_transcript_intelligence import VideoTranscriptIntelligence
 from app.repositories.video_transcript_intelligence_repository import (
     VideoTranscriptIntelligenceRepository,
 )
 from app.services.transcript_intelligence_service import (
     TranscriptIntelligenceService,
+    _build_extraction_prompt,
     _compute_transcript_hash,
     _truncate_transcript,
-    _build_extraction_prompt,
     _validate_extraction,
-    EXTRACTION_PROMPT_VERSION,
 )
 from app.services.transcript_provider import TranscriptProvider
-
 
 SAMPLE_TRANSCRIPT = (
     "Hey everyone welcome back to the channel. Today we're going to build "

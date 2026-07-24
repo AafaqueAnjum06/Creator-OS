@@ -212,6 +212,7 @@ def test_refresh_returns_existing_feedback(db, sample_user):
 
 def test_duplicate_constraint_prevents_duplicate_rows(db, sample_user):
     from sqlalchemy.exc import IntegrityError
+
     from app.models.recommendation_feedback import RecommendationFeedback as FBModel
 
     rec = _create_test_recommendation(db, sample_user.id)

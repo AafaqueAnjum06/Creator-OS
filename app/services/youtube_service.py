@@ -2,8 +2,8 @@ from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 
-from app.utils.retry import retry_with_backoff
 from app.core.logger import logger
+from app.utils.retry import retry_with_backoff
 
 
 class YouTubeService:

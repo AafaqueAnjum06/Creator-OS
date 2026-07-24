@@ -1,11 +1,11 @@
 from datetime import datetime, timedelta, timezone
+
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
+from app.models.channel import Channel
 from app.models.video import Video
 from app.models.video_analytics_snapshot import VideoAnalyticsSnapshot
-from app.models.channel import Channel
-from app.core.logger import logger
 
 
 def _get_latest_snapshot_before(
@@ -94,7 +94,7 @@ class GrowthService:
         current_comments = sum(s["comments"] for s in current_snapshots.values())
         previous_comments = sum(s["comments"] for s in previous_snapshots.values())
 
-        videos_before = set(
+        videos_before = {
             row[0]
             for row in db.query(Video.id)
             .filter(
@@ -102,8 +102,8 @@ class GrowthService:
                 Video.published_at < current_start,
             )
             .all()
-        )
-        videos_current = set(
+        }
+        videos_current = {
             row[0]
             for row in db.query(Video.id)
             .filter(
@@ -111,10 +111,10 @@ class GrowthService:
                 Video.published_at < now,
             )
             .all()
-        )
+        }
         uploads_current = len(videos_current - videos_before)
         uploads_previous = len(
-            set(
+            {
                 row[0]
                 for row in db.query(Video.id)
                 .filter(
@@ -123,7 +123,7 @@ class GrowthService:
                     Video.published_at >= previous_start,
                 )
                 .all()
-            )
+            }
         )
 
         def pct(a: int, b: int) -> float:

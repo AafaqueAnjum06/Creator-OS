@@ -1,7 +1,6 @@
 import statistics
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
-from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -304,7 +303,7 @@ class CreatorDNAV2Service:
             return {"pace": {"score": 50, "label": "Insufficient data", "confidence": 0.0, "supporting_evidence": []}, "retention": {"score": 50, "label": "Insufficient data", "confidence": 0.0, "supporting_evidence": []}}
 
         durations = [v.duration for v in videos if v.duration > 0]
-        avg_dur = statistics.mean(durations) if durations else 1
+        statistics.mean(durations) if durations else 1
         views_per_min = [v.views / (v.duration / 60) for v in videos if v.duration > 0 and v.views > 0]
         avg_vpm = statistics.mean(views_per_min) if views_per_min else 0
         pace = 80 if avg_vpm > 100 else 55 if avg_vpm > 30 else 30
@@ -379,7 +378,7 @@ class CreatorDNAV2Service:
             if v.title:
                 word_counter.update(w.lower() for w in v.title.split() if len(w) > 2)
         topic_count = len(word_counter)
-        durations_set = len(set(v.duration // 60 for v in videos if v.duration > 0))
+        durations_set = len({v.duration // 60 for v in videos if v.duration > 0})
         risk = 80 if topic_count > 30 else 60 if topic_count > 15 else 35
         variety = 75 if durations_set >= 4 else 55 if durations_set >= 2 else 30
         return {
@@ -404,7 +403,7 @@ class CreatorDNAV2Service:
         word_views = defaultdict(lambda: {"views": 0, "count": 0})
         for v in videos:
             if v.title:
-                words = set(w.lower() for w in v.title.split() if len(w) > 2)
+                words = {w.lower() for w in v.title.split() if len(w) > 2}
                 for w in words:
                     word_views[w]["views"] += v.views
                     word_views[w]["count"] += 1

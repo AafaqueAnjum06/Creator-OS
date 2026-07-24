@@ -5,18 +5,18 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.core.logger import logger
-from app.repositories.creator_profile_intelligence_repository import (
-    CreatorProfileIntelligenceRepository,
-)
 from app.repositories.creator_intelligence_summary_repository import (
     CreatorIntelligenceSummaryRepository,
 )
+from app.repositories.creator_memory_repository import CreatorMemoryRepository
+from app.repositories.creator_profile_intelligence_repository import (
+    CreatorProfileIntelligenceRepository,
+)
 from app.services.creator_memory_service import (
+    SUMMARY_SOURCE_FACTOR,
     CreatorMemoryService,
     calculate_downstream_confidence,
-    SUMMARY_SOURCE_FACTOR,
 )
-from app.repositories.creator_memory_repository import CreatorMemoryRepository
 
 SUMMARY_VERSION = "2.0"
 CONFIDENCE_CHANGE_THRESHOLD = 0.1
@@ -240,10 +240,7 @@ class CreatorIntelligenceSummaryService:
         if existing_summary.source_profile_hash != profile_hash:
             return True
 
-        if abs(existing_summary.confidence_score - profile_confidence) >= CONFIDENCE_CHANGE_THRESHOLD:
-            return True
-
-        return False
+        return abs(existing_summary.confidence_score - profile_confidence) >= CONFIDENCE_CHANGE_THRESHOLD
 
     @staticmethod
     def _sync_memory(
@@ -257,7 +254,7 @@ class CreatorIntelligenceSummaryService:
 
         title = "Creator intelligence narrative"
 
-        first_sentence = summary_text.split(".")[0].strip() if "." in summary_text else summary_text
+        summary_text.split(".")[0].strip() if "." in summary_text else summary_text
         content_parts = [summary_text]
         content_parts.append(f"Confidence: {confidence:.0%}")
         content = " | ".join(content_parts)

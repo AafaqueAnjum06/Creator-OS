@@ -1,4 +1,3 @@
-import pytest
 
 
 def test_database_connection(db):
@@ -9,7 +8,6 @@ def test_database_connection(db):
 from sqlalchemy import text
 
 from app.core.database import engine
-
 
 try:
     with engine.connect() as connection:

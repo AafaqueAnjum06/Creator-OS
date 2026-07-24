@@ -1,6 +1,7 @@
-import pytest
 
-from app.services.intelligence_v2.prediction_validation_service import PredictionValidationService
+from app.services.intelligence_v2.prediction_validation_service import (
+    PredictionValidationService,
+)
 
 
 class TestPredictionValidationService:

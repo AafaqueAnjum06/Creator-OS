@@ -1,4 +1,3 @@
-import pytest
 from app.repositories.user_repository import UserRepository
 
 
@@ -10,7 +9,7 @@ def test_get_by_email_returns_none_for_missing(db):
 
 def test_create_and_retrieve_user(db):
     """Test creating a user and retrieving it."""
-    user = UserRepository.create(
+    UserRepository.create(
         db,
         google_id="repo_test_001",
         email="repo_test@example.com",

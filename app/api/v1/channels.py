@@ -1,19 +1,11 @@
-from fastapi import APIRouter
-from fastapi import Depends
-from fastapi import HTTPException
-from fastapi import status
-
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.api.dependencies import get_db
-from app.api.dependencies import get_current_user
-
-from app.schemas.user import CurrentUser
-
+from app.api.dependencies import get_current_user, get_db
+from app.core.logger import logger
 from app.models.channel import Channel
 from app.repositories.channel_repository import ChannelRepository
-
-from app.core.logger import logger
+from app.schemas.user import CurrentUser
 from app.services.full_sync_service import FullSyncService
 
 router = APIRouter(

@@ -1,5 +1,4 @@
 import time
-import pytest
 
 from app.utils.circuit_breaker import CircuitBreaker
 

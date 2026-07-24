@@ -1,14 +1,13 @@
 from sqlalchemy.orm import Session
 
-from app.core.logger import logger
-from app.repositories.creator_features_repository import (
-    CreatorFeaturesRepository,
-)
 from app.repositories.ai_insight_repository import AIInsightRepository
-from app.repositories.recommendation_repository import RecommendationRepository
 from app.repositories.creator_analysis_run_repository import (
     CreatorAnalysisRunRepository,
 )
+from app.repositories.creator_features_repository import (
+    CreatorFeaturesRepository,
+)
+from app.repositories.recommendation_repository import RecommendationRepository
 from app.services.analytics_engine.creator_profile_service import (
     CreatorProfileService,
 )

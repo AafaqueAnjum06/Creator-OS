@@ -1,7 +1,6 @@
 import hashlib
 import os
 
-
 TEST_MODE_ENV_VAR = "TEST_MODE"
 
 

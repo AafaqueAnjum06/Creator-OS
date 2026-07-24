@@ -1,8 +1,6 @@
 from sqlalchemy.orm import Session
 
-from app.models.video_analytics_snapshot import (
-    VideoAnalyticsSnapshot
-)
+from app.models.video_analytics_snapshot import VideoAnalyticsSnapshot
 
 
 class SnapshotRepository:
@@ -52,8 +50,8 @@ class SnapshotRepository:
         db: Session,
         user_id: int,
     ):
-        from app.models.video import Video
         from app.models.channel import Channel
+        from app.models.video import Video
         video_ids = (
             db.query(Video.id)
             .join(Channel, Video.channel_id == Channel.id)

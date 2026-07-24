@@ -1,28 +1,21 @@
-import pytest
-from datetime import datetime, timezone
-from unittest.mock import patch
 
 from app.models.creator_knowledge_node import CreatorKnowledgeNode
 from app.models.creator_profile_intelligence import CreatorProfileIntelligence
 from app.repositories.creator_profile_intelligence_repository import (
     CreatorProfileIntelligenceRepository,
 )
-from app.repositories.creator_knowledge_repository import CreatorKnowledgeRepository
 from app.services.creator_profile_intelligence_service import (
+    TOP_PATTERNS_COUNT,
     CreatorProfileIntelligenceService,
-    _compute_rank_score,
-    _compute_overall_confidence,
-    _aggregate_winning_patterns,
-    _aggregate_losing_patterns,
     _aggregate_audience,
     _aggregate_content_identity,
+    _aggregate_winning_patterns,
     _build_strengths,
     _build_weaknesses,
     _compute_changes,
-    MIN_EVIDENCE,
-    TOP_PATTERNS_COUNT,
+    _compute_overall_confidence,
+    _compute_rank_score,
 )
-
 
 # ============================================================
 # Fixtures

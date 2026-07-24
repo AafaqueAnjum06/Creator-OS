@@ -1,29 +1,22 @@
-from fastapi import APIRouter
-from fastapi import Depends
-
+from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import (
-    get_db,
     get_current_user,
+    get_db,
 )
-
-from app.schemas.user import CurrentUser
-
+from app.core.logger import logger
 from app.schemas.common import SuccessResponse
 from app.schemas.creator_brain import (
-    BrainProfileResponse,
-    BrainInsightsResponse,
-    BrainRecommendationsResponse,
     AnalysisHistoryResponse as BrainHistoryResponse,
-    AnalysisHistoryListResponse,
 )
-
-from app.services.creator_brain_service import (
-    CreatorBrainService
+from app.schemas.creator_brain import (
+    BrainInsightsResponse,
+    BrainProfileResponse,
+    BrainRecommendationsResponse,
 )
-
-from app.core.logger import logger
+from app.schemas.user import CurrentUser
+from app.services.creator_brain_service import CreatorBrainService
 from app.services.creator_score_service import CreatorScoreService
 
 router = APIRouter(
@@ -148,7 +141,9 @@ def get_decision_scores(
     current_user: CurrentUser = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    from app.repositories.creator_decision_scores_repository import CreatorDecisionScoresRepository
+    from app.repositories.creator_decision_scores_repository import (
+        CreatorDecisionScoresRepository,
+    )
     from app.services.decision_engine_service import DecisionEngineService
 
     scores = CreatorDecisionScoresRepository.get_by_creator_id(db, current_user.id)

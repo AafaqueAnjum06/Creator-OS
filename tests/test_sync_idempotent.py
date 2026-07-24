@@ -1,10 +1,10 @@
-from unittest.mock import patch
 from datetime import datetime
+from unittest.mock import patch
 
-from app.services.sync_service import SyncService
 from app.models.channel import Channel
 from app.models.video import Video
 from app.models.video_analytics_snapshot import VideoAnalyticsSnapshot
+from app.services.sync_service import SyncService
 
 
 def test_sync_channel_analytics_idempotent_snapshots(db, sample_user):

@@ -5,9 +5,9 @@ import { useEffect, type ReactNode } from 'react';
 
 import { PageViewTracker } from '@/components/analytics/PageViewTracker';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
+import { KeyboardShortcutsModal } from '@/components/ui/KeyboardShortcutsModal';
 import { Toaster } from '@/components/ui/Toaster';
 import { WhatsNewModal } from '@/components/ui/WhatsNewModal';
-import { KeyboardShortcutsModal } from '@/components/ui/KeyboardShortcutsModal';
 import { initAnalytics, identifyUser } from '@/lib/analytics';
 import { useAppStore } from '@/lib/store/useAppStore';
 

@@ -1,10 +1,10 @@
-from unittest.mock import patch, MagicMock
-from datetime import datetime, timezone
+from datetime import datetime
+from unittest.mock import MagicMock, patch
 
-from app.services.historical_snapshot_service import HistoricalSnapshotService
-from app.models.video import Video
 from app.models.channel import Channel
+from app.models.video import Video
 from app.models.video_analytics_snapshot import VideoAnalyticsSnapshot
+from app.services.historical_snapshot_service import HistoricalSnapshotService
 
 
 def test_try_youtube_analytics_converts_daily_to_cumulative(db, sample_user):

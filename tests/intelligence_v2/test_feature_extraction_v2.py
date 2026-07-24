@@ -1,6 +1,4 @@
-import pytest
 from datetime import datetime, timezone
-from unittest.mock import Mock, patch
 
 from app.services.intelligence_v2.feature_extraction_v2 import FeatureExtractionEngineV2
 

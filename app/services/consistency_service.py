@@ -1,10 +1,9 @@
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from app.models.video import Video
-from app.models.channel import Channel
-
 from app.core.logger import logger
+from app.models.channel import Channel
+from app.models.video import Video
 
 
 class ConsistencyService:

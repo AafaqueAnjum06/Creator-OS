@@ -3,11 +3,8 @@ from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 
 from app.core.logger import logger
-from app.services.insight_engine_service import InsightEngineService
 from app.services.decision_engine_service import DecisionEngineService
-from app.services.analytics_engine.feature_extraction import (
-    FeatureExtractionService,
-)
+from app.services.insight_engine_service import InsightEngineService
 
 
 class InsightGenerator:

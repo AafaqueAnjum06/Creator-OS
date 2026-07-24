@@ -1,5 +1,3 @@
-import pytest
-from app.models.llm_usage_log import LLMUsageLog
 from app.repositories.llm_usage_log_repository import LLMUsageLogRepository
 
 

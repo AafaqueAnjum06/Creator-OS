@@ -1,14 +1,9 @@
-from datetime import datetime, timezone
 
 from sqlalchemy.orm import Session
 
 from app.core.logger import logger
-from app.repositories.creator_features_repository import (
-    CreatorFeaturesRepository
-)
-from app.services.analytics_engine.feature_extraction import (
-    FeatureExtractionService
-)
+from app.repositories.creator_features_repository import CreatorFeaturesRepository
+from app.services.analytics_engine.feature_extraction import FeatureExtractionService
 
 
 class CreatorProfileService:

@@ -1,18 +1,14 @@
 import statistics
-from collections import defaultdict
 from datetime import datetime, timezone
-from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.core.logger import logger
 from app.models.channel import Channel
+from app.models.creator_experiment import CreatorExperiment
+from app.models.creator_knowledge_node import CreatorKnowledgeNode
 from app.models.video import Video
 from app.models.video_analytics import VideoAnalytics
 from app.models.video_intelligence import VideoIntelligence
-from app.models.video_transcript_intelligence import VideoTranscriptIntelligence
-from app.models.creator_knowledge_node import CreatorKnowledgeNode
-from app.models.creator_experiment import CreatorExperiment
 
 
 class EvidenceEngineService:

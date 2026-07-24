@@ -1,17 +1,16 @@
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import func, cast, Date
+from sqlalchemy import Date, cast, func
 from sqlalchemy.orm import Session
 
+from app.models.channel import Channel
 from app.models.video import Video
 from app.models.video_analytics import VideoAnalytics
 from app.models.video_analytics_snapshot import VideoAnalyticsSnapshot
-from app.models.channel import Channel
-
 from app.schemas.analytics import (
-    TimeSeriesPoint,
     AnalyticsTimeSeriesData,
+    TimeSeriesPoint,
 )
 
 

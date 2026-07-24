@@ -1,7 +1,8 @@
-import pytest
 
-from app.services.intelligence_v2.pipeline_versioning_service import PipelineVersioningService
 from app.models.pipeline_execution import PipelineExecution
+from app.services.intelligence_v2.pipeline_versioning_service import (
+    PipelineVersioningService,
+)
 
 
 class TestPipelineVersioningService:

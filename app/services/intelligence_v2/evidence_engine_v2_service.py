@@ -1,19 +1,14 @@
 import statistics
-from collections import defaultdict
 from datetime import datetime, timezone
-from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.core.logger import logger
+from app.models.creator_experiment import CreatorExperiment
 from app.models.video import Video
 from app.models.video_analytics import VideoAnalytics
 from app.models.video_intelligence import VideoIntelligence
-from app.models.video_transcript_intelligence import VideoTranscriptIntelligence
-from app.models.creator_knowledge_node import CreatorKnowledgeNode
-from app.models.creator_experiment import CreatorExperiment
-from app.repositories.creator_knowledge_repository import CreatorKnowledgeRepository
 from app.repositories.channel_repository import ChannelRepository
+from app.repositories.creator_knowledge_repository import CreatorKnowledgeRepository
 
 EVIDENCE_VERSION = "2.0"
 
@@ -244,6 +239,6 @@ class EvidenceEngineV2Service:
 
     @staticmethod
     def check_evidence_completeness(evidence_nodes: list[EvidenceNode], required_types: list[str]) -> dict:
-        found_types = set(e.evidence_type for e in evidence_nodes)
+        found_types = {e.evidence_type for e in evidence_nodes}
         missing = [t for t in required_types if t not in found_types]
         return {"complete": len(missing) == 0, "missing_types": missing, "total_evidence": len(evidence_nodes)}

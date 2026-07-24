@@ -1,24 +1,21 @@
 import json
-import pytest
 from datetime import datetime, timezone
 from unittest.mock import patch
 
+import pytest
+
+from app.models.channel import Channel
 from app.models.video import Video
 from app.models.video_analytics import VideoAnalytics
-from app.models.channel import Channel
-from app.models.video_intelligence import VideoIntelligence
-from app.models.user import User
 from app.repositories.video_intelligence_repository import (
     VideoIntelligenceRepository,
 )
 from app.services.video_intelligence_service import (
     VideoIntelligenceService,
-    _compute_video_hash,
     _compute_performance_context,
+    _compute_video_hash,
     _validate_extraction,
-    MAX_EXTRACTION_PER_SYNC,
 )
-
 
 SAMPLE_VALID_LLM_RESPONSE = json.dumps({
     "topic": "AI workflow automation",
@@ -85,7 +82,7 @@ def sample_video_with_analytics(db, sample_channel):
 class TestVideoIntelligenceModel:
 
     def test_create_video_intelligence(self, db, sample_channel, sample_video_with_analytics):
-        video, analytics = sample_video_with_analytics
+        video, _analytics = sample_video_with_analytics
         vi = VideoIntelligenceRepository.create(
             db,
             video_id=video.id,
@@ -105,7 +102,7 @@ class TestVideoIntelligenceModel:
         assert vi.channel_id == sample_channel.id
 
     def test_unique_video_id_constraint(self, db, sample_channel, sample_video_with_analytics):
-        video, analytics = sample_video_with_analytics
+        video, _analytics = sample_video_with_analytics
         VideoIntelligenceRepository.create(
             db,
             video_id=video.id,
@@ -121,7 +118,7 @@ class TestVideoIntelligenceModel:
             )
 
     def test_get_by_video_id(self, db, sample_channel, sample_video_with_analytics):
-        video, analytics = sample_video_with_analytics
+        video, _analytics = sample_video_with_analytics
         VideoIntelligenceRepository.create(
             db,
             video_id=video.id,
@@ -137,14 +134,14 @@ class TestVideoIntelligenceModel:
         assert vi is None
 
     def test_get_videos_missing_intelligence(self, db, sample_channel, sample_video_with_analytics):
-        video, analytics = sample_video_with_analytics
+        video, _analytics = sample_video_with_analytics
         missing = VideoIntelligenceRepository.get_videos_missing_intelligence(
             db, sample_channel.id, [video.id]
         )
         assert video.id in missing
 
     def test_get_videos_missing_intelligence_after_creation(self, db, sample_channel, sample_video_with_analytics):
-        video, analytics = sample_video_with_analytics
+        video, _analytics = sample_video_with_analytics
         VideoIntelligenceRepository.create(
             db,
             video_id=video.id,
@@ -157,7 +154,7 @@ class TestVideoIntelligenceModel:
         assert video.id not in missing
 
     def test_upsert_creates_new(self, db, sample_channel, sample_video_with_analytics):
-        video, analytics = sample_video_with_analytics
+        video, _analytics = sample_video_with_analytics
         vi = VideoIntelligenceRepository.upsert(
             db,
             video_id=video.id,
@@ -169,7 +166,7 @@ class TestVideoIntelligenceModel:
         assert vi.topic == "AI automation"
 
     def test_upsert_updates_existing(self, db, sample_channel, sample_video_with_analytics):
-        video, analytics = sample_video_with_analytics
+        video, _analytics = sample_video_with_analytics
         VideoIntelligenceRepository.create(
             db,
             video_id=video.id,
@@ -187,7 +184,7 @@ class TestVideoIntelligenceModel:
         assert vi.topic == "New topic"
 
     def test_cascade_delete_with_video(self, db, sample_channel, sample_video_with_analytics):
-        video, analytics = sample_video_with_analytics
+        video, _analytics = sample_video_with_analytics
         VideoIntelligenceRepository.create(
             db,
             video_id=video.id,
@@ -489,7 +486,7 @@ class TestVideoIntelligenceService:
         assert result is None
 
     def test_get_video_intelligence_found(self, db, sample_channel, sample_video_with_analytics):
-        video, analytics = sample_video_with_analytics
+        video, _analytics = sample_video_with_analytics
         VideoIntelligenceRepository.create(
             db,
             video_id=video.id,
@@ -509,7 +506,7 @@ class TestVideoIntelligenceService:
         assert result["confidence_score"] == 0.85
 
     def test_needing_extraction(self, db, sample_channel, sample_video_with_analytics):
-        video, analytics = sample_video_with_analytics
+        video, _analytics = sample_video_with_analytics
         hash_val = _compute_video_hash(video)
 
         video_data = [(video.id, hash_val)]

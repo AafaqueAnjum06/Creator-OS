@@ -5,13 +5,14 @@ from datetime import datetime, timezone
 from app.models.channel import Channel
 from app.models.video import Video
 from app.models.video_analytics import VideoAnalytics
-from app.repositories.channel_repository import ChannelRepository
-from app.repositories.video_repository import VideoRepository
 from app.repositories.ai_insight_repository import AIInsightRepository
-from app.repositories.recommendation_repository import RecommendationRepository
+from app.repositories.channel_repository import ChannelRepository
+from app.repositories.creator_analysis_run_repository import (
+    CreatorAnalysisRunRepository,
+)
 from app.repositories.creator_features_repository import CreatorFeaturesRepository
-from app.repositories.creator_analysis_run_repository import CreatorAnalysisRunRepository
-
+from app.repositories.recommendation_repository import RecommendationRepository
+from app.repositories.video_repository import VideoRepository
 from app.services.dashboard_service import DashboardService
 from app.services.growth_service import GrowthService
 

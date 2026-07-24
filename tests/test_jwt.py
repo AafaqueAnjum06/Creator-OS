@@ -1,4 +1,5 @@
 import pytest
+
 from app.core.security import create_access_token, verify_token
 
 
@@ -32,7 +33,9 @@ def test_verify_invalid_token():
 def test_verify_expired_token():
     """Test that an expired token raises an exception."""
     from datetime import datetime, timedelta, timezone
+
     import jwt
+
     from app.core.config import settings
 
     # Create an already-expired token
@@ -57,7 +60,6 @@ def test_token_with_wrong_secret():
 
     with pytest.raises(Exception):
         verify_token(wrong_token)
-from app.core.security import create_access_token
 
 token = create_access_token(
     {"sub": "123"}
