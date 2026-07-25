@@ -145,16 +145,16 @@ async def callback(
 @router.get("/logout")
 async def logout(
     request: Request,
+    token: str | None = Depends(oauth2_scheme),
     db: Session = Depends(get_db)
 ):
-    access_token = request.cookies.get("access_token")
+    jwt_token = token or request.cookies.get("access_token")
 
-    if access_token:
+    if jwt_token:
         try:
-            payload = await asyncio.to_thread(verify_token, access_token)
+            payload = await asyncio.to_thread(verify_token, jwt_token)
             jti = payload.get("jti")
             exp = payload.get("exp")
-            payload.get("sub")
             if jti and exp:
                 expires_at = datetime.fromtimestamp(exp, tz=timezone.utc)
                 await asyncio.to_thread(
@@ -167,14 +167,7 @@ async def logout(
 
     db.flush()
 
-    response = RedirectResponse(url=settings.FRONTEND_URL)
-    response.delete_cookie(
-        key="access_token", path="/",
-        samesite="none" if settings.SECURE_COOKIES else "lax",
-        secure=settings.SECURE_COOKIES,
-    )
-    request.session.pop("nonce", None)
-    return response
+    return {"success": True, "message": "Logged out"}
 
 
 @router.get("/me", response_model=SuccessResponse[UserData])

@@ -2,6 +2,8 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 import { apiClient } from '@/lib/api/client';
+import { AUTH_LOGIN_URL } from '@/lib/api/config';
+import { setAccessToken } from '@/lib/api/token';
 
 interface User {
   id: number;
@@ -159,6 +161,7 @@ export const useAppStore = create<AppState>()(
       setSeenChangelogVersion: (version) => set({ seenChangelogVersion: version }),
 
       logout: () => {
+        setAccessToken(null);
         apiClient.auth.logout().catch(() => {});
         set({
           user: null,
@@ -168,6 +171,7 @@ export const useAppStore = create<AppState>()(
           onboardingStep: null,
         });
         localStorage.removeItem('creator-os-store');
+        window.location.href = AUTH_LOGIN_URL;
       },
     }),
     {
