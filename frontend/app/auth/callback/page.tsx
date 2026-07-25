@@ -56,7 +56,7 @@ export default function AuthCallbackPage() {
         setAuthenticated(true);
         identifyUser(res.data.id, { email: res.data.email, name: res.data.name });
         captureEvent('signin_completed', { user_id: res.data.id });
-        router.replace('/onboarding');
+        router.replace('/dashboard');
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Authentication failed');
         setTimeout(() => {

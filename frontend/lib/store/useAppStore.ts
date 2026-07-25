@@ -2,7 +2,6 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 import { apiClient } from '@/lib/api/client';
-import { AUTH_LOGIN_URL } from '@/lib/api/config';
 import { setAccessToken } from '@/lib/api/token';
 
 interface User {
@@ -171,7 +170,7 @@ export const useAppStore = create<AppState>()(
           onboardingStep: null,
         });
         localStorage.removeItem('creator-os-store');
-        window.location.href = AUTH_LOGIN_URL;
+        window.location.href = '/';
       },
     }),
     {

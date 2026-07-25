@@ -56,7 +56,7 @@ export default function LandingPage() {
         await apiClient.auth.me();
         if (!cancelled) {
           setRedirecting(true);
-          window.location.href = '/onboarding';
+          window.location.href = '/dashboard';
         }
       } catch {
         if (!cancelled) {
