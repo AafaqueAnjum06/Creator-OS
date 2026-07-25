@@ -19,10 +19,10 @@ export default function AuthCallbackPage() {
     async function handleCallback() {
       try {
         let token: string | null = null;
-        if (window.location.hash) {
-          const hashParams = new URLSearchParams(window.location.hash.slice(1));
-          token = hashParams.get('access_token');
-          window.location.hash = '';
+        const params = new URLSearchParams(window.location.search);
+        token = params.get('access_token');
+        if (token) {
+          window.history.replaceState({}, '', window.location.pathname);
         }
 
         let res;
