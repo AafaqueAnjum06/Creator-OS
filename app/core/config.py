@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     GOOGLE_CLIENT_SECRET: str
 
     FRONTEND_URL: str = "http://localhost:3000"
+    CORS_ORIGINS: str = ""
     BACKEND_URL: str = "http://localhost:8000"
 
     JWT_SECRET_KEY: str
@@ -88,6 +89,13 @@ class Settings(BaseSettings):
     @property
     def GOOGLE_REDIRECT_URI(self) -> str:
         return f"{self.BACKEND_URL}/api/v1/auth/callback"
+
+    @property
+    def cors_origins(self) -> list[str]:
+        origins = [self.FRONTEND_URL]
+        if self.CORS_ORIGINS:
+            origins.extend([o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()])
+        return origins
 
 
 settings = Settings()
