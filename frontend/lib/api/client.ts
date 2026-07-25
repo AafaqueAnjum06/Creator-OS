@@ -1,4 +1,5 @@
 import { API_BASE_URL } from './config';
+import { getAccessToken } from './token';
 import type {
   SuccessResponse,
   PaginatedData,
@@ -61,6 +62,10 @@ async function request<T>(
   const headers = new Headers(fetchOptions.headers || {});
   if (!(fetchOptions.body instanceof FormData)) {
     headers.set('Content-Type', 'application/json');
+  }
+  const token = getAccessToken();
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`);
   }
 
   try {

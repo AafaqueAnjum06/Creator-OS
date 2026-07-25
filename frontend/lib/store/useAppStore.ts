@@ -15,6 +15,7 @@ interface AppState {
   isAuthenticated: boolean;
   isLoading: boolean;
   error: string | null;
+  accessToken: string | null;
 
   sidebarOpen: boolean;
   mobileSidebarOpen: boolean;
@@ -47,6 +48,7 @@ interface AppState {
   setAuthenticated: (isAuth: boolean) => void;
   setLoading: (isLoading: boolean) => void;
   setError: (error: string | null) => void;
+  setAccessToken: (token: string | null) => void;
 
   setSidebarOpen: (open: boolean) => void;
   setMobileSidebarOpen: (open: boolean) => void;
@@ -84,6 +86,7 @@ export const useAppStore = create<AppState>()(
       isAuthenticated: false,
       isLoading: false,
       error: null,
+      accessToken: null,
 
       sidebarOpen: true,
       mobileSidebarOpen: false,
@@ -116,6 +119,7 @@ export const useAppStore = create<AppState>()(
       setAuthenticated: (isAuth) => set({ isAuthenticated: isAuth }),
       setLoading: (isLoading) => set({ isLoading }),
       setError: (error) => set({ error }),
+      setAccessToken: (token) => set({ accessToken: token }),
 
       setSidebarOpen: (open) => set({ sidebarOpen: open }),
       setMobileSidebarOpen: (open) => set({ mobileSidebarOpen: open }),
@@ -159,6 +163,7 @@ export const useAppStore = create<AppState>()(
         set({
           user: null,
           isAuthenticated: false,
+          accessToken: null,
           hasCompletedOnboarding: false,
           onboardingStep: null,
         });

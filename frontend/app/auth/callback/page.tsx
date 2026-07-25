@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { captureEvent, identifyUser } from '@/lib/analytics';
 import { apiClient } from '@/lib/api/client';
 import { API_BASE_URL, AUTH_LOGIN_URL } from '@/lib/api/config';
+import { setAccessToken } from '@/lib/api/token';
 import { useAppStore } from '@/lib/store/useAppStore';
 
 
@@ -23,6 +24,10 @@ export default function AuthCallbackPage() {
         token = params.get('access_token');
         if (token) {
           window.history.replaceState({}, '', window.location.pathname);
+        }
+
+        if (token) {
+          setAccessToken(token);
         }
 
         let res;
