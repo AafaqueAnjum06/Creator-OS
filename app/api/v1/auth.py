@@ -126,7 +126,7 @@ async def callback(
     )
 
     response = RedirectResponse(
-        url=f"{settings.FRONTEND_URL}/auth/callback"
+        url=f"{settings.FRONTEND_URL}/auth/callback#access_token={access_token}"
     )
 
     response.set_cookie(

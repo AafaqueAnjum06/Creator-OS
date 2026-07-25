@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 
 import { captureEvent, identifyUser } from '@/lib/analytics';
 import { apiClient } from '@/lib/api/client';
-import { AUTH_LOGIN_URL } from '@/lib/api/config';
+import { API_BASE_URL } from '@/lib/api/config';
 import { useAppStore } from '@/lib/store/useAppStore';
 
 
@@ -18,7 +18,25 @@ export default function AuthCallbackPage() {
   useEffect(() => {
     async function handleCallback() {
       try {
-        const res = await apiClient.auth.me();
+        let token: string | null = null;
+        if (window.location.hash) {
+          const hashParams = new URLSearchParams(window.location.hash.slice(1));
+          token = hashParams.get('access_token');
+          window.location.hash = '';
+        }
+
+        let res;
+        if (token) {
+          const response = await fetch(`${API_BASE_URL}/auth/me`, {
+            credentials: 'include',
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (!response.ok) throw new Error('Authentication failed');
+          res = await response.json();
+        } else {
+          res = await apiClient.auth.me();
+        }
+
         setUser(res.data);
         setAuthenticated(true);
         identifyUser(res.data.id, { email: res.data.email, name: res.data.name });
