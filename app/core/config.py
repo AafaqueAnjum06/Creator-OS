@@ -97,5 +97,9 @@ class Settings(BaseSettings):
             origins.extend([o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()])
         return origins
 
+    @property
+    def cors_origin_regex(self) -> str | None:
+        return r"https://.*\.vercel\.app$"
+
 
 settings = Settings()
