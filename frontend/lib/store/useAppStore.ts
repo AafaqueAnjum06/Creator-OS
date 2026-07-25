@@ -43,8 +43,6 @@ interface AppState {
   notifyInsightsReady: boolean;
   notifyMilestoneReached: boolean;
   notifyContentDecay: boolean;
-  seenChangelogVersion: string | null;
-
   setUser: (user: User | null) => void;
   setAuthenticated: (isAuth: boolean) => void;
   setLoading: (isLoading: boolean) => void;
@@ -75,7 +73,6 @@ interface AppState {
   setNotifyInsightsReady: (enabled: boolean) => void;
   setNotifyMilestoneReached: (enabled: boolean) => void;
   setNotifyContentDecay: (enabled: boolean) => void;
-  setSeenChangelogVersion: (version: string) => void;
 
   logout: () => void;
 }
@@ -114,7 +111,6 @@ export const useAppStore = create<AppState>()(
       notifyInsightsReady: true,
       notifyMilestoneReached: true,
       notifyContentDecay: true,
-      seenChangelogVersion: null,
 
       setUser: (user) => set({ user }),
       setAuthenticated: (isAuth) => set({ isAuthenticated: isAuth }),
@@ -157,7 +153,6 @@ export const useAppStore = create<AppState>()(
       setNotifyInsightsReady: (enabled) => set({ notifyInsightsReady: enabled }),
       setNotifyMilestoneReached: (enabled) => set({ notifyMilestoneReached: enabled }),
       setNotifyContentDecay: (enabled) => set({ notifyContentDecay: enabled }),
-      setSeenChangelogVersion: (version) => set({ seenChangelogVersion: version }),
 
       logout: () => {
         setAccessToken(null);
@@ -194,7 +189,6 @@ export const useAppStore = create<AppState>()(
         notifyInsightsReady: state.notifyInsightsReady,
         notifyMilestoneReached: state.notifyMilestoneReached,
         notifyContentDecay: state.notifyContentDecay,
-        seenChangelogVersion: state.seenChangelogVersion,
       }),
     }
   )

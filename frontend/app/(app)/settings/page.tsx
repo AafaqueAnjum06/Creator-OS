@@ -1,7 +1,7 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { Settings as SettingsIcon, Tv, ExternalLink, RefreshCw, BrainCircuit, CheckCircle2, AlertCircle, Clock, History, ChevronDown, Trash2, AlertTriangle, Target, Bell, Sparkles } from 'lucide-react';
+import { Settings as SettingsIcon, Tv, ExternalLink, RefreshCw, BrainCircuit, CheckCircle2, AlertCircle, Clock, History, ChevronDown, Trash2, AlertTriangle, Target, Bell } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
 import ThumbnailWithFallback from '@/components/ui/ThumbnailWithFallback';
@@ -9,7 +9,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { captureEvent } from '@/lib/analytics';
 import type { ChannelListItem } from '@/lib/api/endpoints';
-import { changelog } from '@/lib/changelog';
 import { useDashboardOverview, useMyChannels, useConnectYouTube, useDisconnectYouTube, useFullCreatorSync, useJobStatus, useSyncHistory } from '@/lib/hooks/useCreatorData';
 import { useFocusTrap } from '@/lib/hooks/useFocusTrap';
 import { useAppStore } from '@/lib/store/useAppStore';
@@ -517,34 +516,6 @@ export default function SettingsPage() {
                 <p className="text-sm font-medium text-foreground">{label}</p>
                 <p className="text-xs text-muted-foreground">{desc}</p>
               </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* What's New */}
-      <div className="bg-card border border-border rounded-lg p-6 space-y-4">
-        <h2 className="text-lg font-semibold flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-sidebar-primary" />
-          What&apos;s New
-        </h2>
-        <p className="text-xs text-muted-foreground -mt-2">Latest updates to Creator OS.</p>
-
-        <div className="space-y-4">
-          {changelog.slice(0, 2).map((entry) => (
-            <div key={entry.version}>
-              <div className="flex items-baseline gap-2 mb-1.5">
-                <span className="text-sm font-semibold text-foreground">{entry.title}</span>
-                <span className="text-xs text-muted-foreground">{entry.version} · {entry.date}</span>
-              </div>
-              <ul className="space-y-0.5">
-                {entry.items.map((item, i) => (
-                  <li key={i} className="text-xs text-muted-foreground flex items-start gap-2">
-                    <span className="text-sidebar-primary mt-0.5">•</span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
             </div>
           ))}
         </div>

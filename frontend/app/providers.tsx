@@ -7,7 +7,6 @@ import { PageViewTracker } from '@/components/analytics/PageViewTracker';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { KeyboardShortcutsModal } from '@/components/ui/KeyboardShortcutsModal';
 import { Toaster } from '@/components/ui/Toaster';
-import { WhatsNewModal } from '@/components/ui/WhatsNewModal';
 import { initAnalytics, identifyUser } from '@/lib/analytics';
 import { useAppStore } from '@/lib/store/useAppStore';
 
@@ -68,7 +67,6 @@ export function Providers({ children }: { children: ReactNode }) {
         </ThemeProvider>
         <PageViewTracker />
         <Toaster />
-        <WhatsNewModal />
         <KeyboardShortcutsModal />
       </QueryClientProvider>
     </ErrorBoundary>
