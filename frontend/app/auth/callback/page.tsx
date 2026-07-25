@@ -30,14 +30,24 @@ export default function AuthCallbackPage() {
           setAccessToken(token);
         }
 
+        console.log('[auth] Token present:', !!token);
+        console.log('[auth] API_BASE_URL:', API_BASE_URL);
         let res;
         if (token) {
-          const response = await fetch(`${API_BASE_URL}/auth/me`, {
+          const url = `${API_BASE_URL}/auth/me`;
+          console.log('[auth] Fetching:', url);
+          const response = await fetch(url, {
             credentials: 'include',
             headers: { Authorization: `Bearer ${token}` },
           });
-          if (!response.ok) throw new Error('Authentication failed');
+          console.log('[auth] Response status:', response.status);
+          if (!response.ok) {
+            const text = await response.text();
+            console.log('[auth] Error body:', text);
+            throw new Error('Authentication failed');
+          }
           res = await response.json();
+          console.log('[auth] User data:', res);
         } else {
           res = await apiClient.auth.me();
         }
