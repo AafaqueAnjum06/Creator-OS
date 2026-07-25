@@ -2,7 +2,6 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import { Loader2, Brain, WifiOff } from 'lucide-react';
-import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { FeedbackButton } from '@/components/feedback/FeedbackButton';
@@ -20,11 +19,9 @@ export default function AppLayout({
   children: React.ReactNode;
 }) {
   const queryClient = useQueryClient();
-  const router = useRouter();
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [backendUnavailable, setBackendUnavailable] = useState(false);
-  const pathname = usePathname();
-const { isAuthenticated, setAuthenticated, setUser, user, currentChannelId, hasCompletedOnboarding } = useAppStore();
+const { isAuthenticated, setAuthenticated, setUser, user, currentChannelId } = useAppStore();
   const addToast = useToastStore((s) => s.addToast);
   const hasShownOfflineToast = useRef(false);
   const prevChannelId = useRef<number | null>(currentChannelId);
@@ -111,11 +108,6 @@ const { isAuthenticated, setAuthenticated, setUser, user, currentChannelId, hasC
   }
 
   if (!isAuthenticated) {
-    return null;
-  }
-
-  if (!hasCompletedOnboarding && pathname !== '/onboarding') {
-    router.push('/onboarding');
     return null;
   }
 
