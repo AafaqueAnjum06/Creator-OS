@@ -15,6 +15,7 @@ interface AppState {
   isAuthenticated: boolean;
   isLoading: boolean;
   error: string | null;
+  accessToken: string | null;
 
   sidebarOpen: boolean;
   mobileSidebarOpen: boolean;
