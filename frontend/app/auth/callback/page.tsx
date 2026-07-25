@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 
 import { captureEvent, identifyUser } from '@/lib/analytics';
 import { apiClient } from '@/lib/api/client';
-import { API_BASE_URL } from '@/lib/api/config';
+import { API_BASE_URL, AUTH_LOGIN_URL } from '@/lib/api/config';
 import { useAppStore } from '@/lib/store/useAppStore';
 
 
