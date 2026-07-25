@@ -133,7 +133,7 @@ async def callback(
         key="access_token",
         value=access_token,
         httponly=True,
-        samesite="lax",
+        samesite="none" if settings.SECURE_COOKIES else "lax",
         secure=settings.SECURE_COOKIES,
         max_age=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
         path="/",
@@ -168,7 +168,11 @@ async def logout(
     db.flush()
 
     response = RedirectResponse(url=settings.FRONTEND_URL)
-    response.delete_cookie(key="access_token", path="/")
+    response.delete_cookie(
+        key="access_token", path="/",
+        samesite="none" if settings.SECURE_COOKIES else "lax",
+        secure=settings.SECURE_COOKIES,
+    )
     request.session.pop("nonce", None)
     return response
 
